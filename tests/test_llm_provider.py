@@ -90,7 +90,7 @@ class TestLLMProviderConfig:
 
             llm = LLMProvider()
             assert llm.provider == "anthropic"
-            assert llm.model == "claude-sonnet-4-20250514"
+            assert llm.model == "claude-sonnet-5-5"
 
     def test_custom_model(self):
         env = {

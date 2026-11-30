@@ -31,7 +31,7 @@ except ImportError:
 # 各 provider 的默认模型
 _DEFAULT_MODELS: Dict[str, str] = {
     "openai": "gpt-4o-mini",
-    "anthropic": "claude-sonnet-4-20250514",
+    "anthropic": "claude-sonnet-5-5",
     "ollama": "llama3.1",
     "deepseek": "deepseek-chat",
 }
