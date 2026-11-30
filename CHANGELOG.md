@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Anthropic default model `claude-sonnet-4-20250514` (retired 2026-06-15) replaced with `claude-sonnet-5-5`, the current Sonnet on Anthropic's models page; `tests/test_llm_provider.py` assertion updated.
 - `ai-surface diff --ci` against `tests/fixtures/ai_surface/handlers.baseline.json` matches the live `engage_next` first-line description (`gap-filling aggregator step`)
 
 ## [4.1.0] - 2026-11-25
