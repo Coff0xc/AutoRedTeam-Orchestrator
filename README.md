@@ -44,6 +44,7 @@ The counts in this page come from the allowed list in this tree: **153 entries**
 
 - [Three ways in](#three-ways-in)
 - [Start](#start)
+- [Default local contracts](#default-local-contracts)
 - [Authorized engagement](#authorized-engagement)
 - [Four permission levels](#four-permission-levels)
 - [The card the model reads](#the-card-the-model-reads)
@@ -103,6 +104,8 @@ python -m cli.main capabilities grants
 python -m cli.main skills catalog
 python -m cli.main engage init http://127.0.0.1:3000 --profile scan
 python -m cli.main engage run --dry-run
+python -m cli.main accuracy-lab --ci
+python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci
 ```
 
 On your path:
@@ -126,6 +129,22 @@ python -m cli.main --help
 Python 3.10 or newer. Version `4.1.0` lives only in `_version.py`. The two commands are `autort` and `autoredteam-mcp`.
 
 Any subcommand, including `--help`, prints the legal notice on stderr. `--help` does not ask the allowed list.
+
+## Default local contracts
+
+These commands hit loopback only. They are the fast product pins in CI (no Juice Shop container on the default path).
+
+| Command | What it pins |
+|---|---|
+| `python -m cli.main accuracy-lab --ci` | Detector lab `loopback-local/v1` (`autort.detector.accuracy/v1`): headers, CORS, open redirect, and loopback engagement confirmation (`autort.engage.loopback_confirmation/v1` — search SQLi and `/reflect` XSS confirmed, homepage XSS self-report unconfirmed) |
+| `python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci` | Local eval contract, including probe `isolated` (one allowlisted runtime step, network deny) |
+| `python -m cli.main engage run --path config/engage.lab.example.yaml --dry-run --ci` | Engagement dry-run and export gate on the lab YAML |
+
+`accuracy-lab` starts an embedded HTTP server by default. Pass `--url http://127.0.0.1:<port>` to score an existing loopback lab that exposes the same routes.
+
+Live OWASP Juice Shop (`docker compose -f docker-compose.lab.yml up -d`) still uses `autort engage confirmation-rate --url http://127.0.0.1:3000 --ci`. That path seeds two rows (search SQLi plus homepage XSS self-report). The extra `/reflect` verifier row exists only on the embedded accuracy lab.
+
+For GitHub Actions, copy [`.github/workflows/self-audit.example.yml`](.github/workflows/self-audit.example.yml): pin `@main` and set `mode: self-audit`. Tag `v3.1` was not moved; it still defaults to `target-scan` unless you override `mode`.
 
 ## Authorized engagement
 

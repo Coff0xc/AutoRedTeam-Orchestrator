@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Skill-risk fixtures for `skill.hardcoded_secret`, `skill.unverifiable_remote_code`, `mcp.MCP04.remote-skill-code` (`curl|bash`), and `mcp.MCP03.hidden-unicode`. Catalog stays at eight named skill fixtures.
-- Loopback accuracy suite `loopback-local/v1` (`autort.detector.accuracy/v1`) for headers, CORS, open redirect, and a Juice Shop confirmation mock in the fast test suite.
+- Loopback accuracy suite `loopback-local/v1` (`autort.detector.accuracy/v1`) for headers, CORS, open redirect, and loopback engagement confirmation in the fast test suite.
+- `autort.engage.loopback_confirmation/v1` on the embedded lab: SQLi plus `/reflect` XSS confirmed, homepage XSS self-report unconfirmed (live Juice Shop `confirmation-rate` stays two rows).
 - `autort accuracy-lab` runs the embedded loopback lab or scores a provided loopback URL (`--ci` exits non-zero on failure).
+- README and `AGENTS.md` document default local CI commands (`accuracy-lab`, `eval-run`, Action `self-audit` pin).
 - Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed

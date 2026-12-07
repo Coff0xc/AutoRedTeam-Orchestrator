@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from typer.testing import CliRunner
 
+from core.detectors.loopback_lab import embedded_loopback_lab
 from core.engage.juiceshop import (
     JUICE_SHOP_DEFAULT,
     JuiceShopError,
@@ -18,6 +19,10 @@ from core.engage.juiceshop import (
     juice_shop_reachable,
     run_juice_shop_confirmation_rate,
     seed_findings,
+)
+from core.engage.loopback_confirmation import (
+    run_loopback_engagement_confirmation_rate,
+    seed_loopback_engagement_findings,
 )
 
 pytestmark = [pytest.mark.unit, pytest.mark.security]
@@ -79,6 +84,22 @@ def test_seed_findings_are_search_sqli_and_home_self_report():
 def test_identify_rejects_empty_url():
     with pytest.raises(JuiceShopError):
         identify_juice_shop("")
+
+
+def test_seed_loopback_engagement_findings_include_reflect_xss():
+    rows = seed_loopback_engagement_findings("http://127.0.0.1:3000")
+    assert len(rows) == 3
+    assert any("/reflect" in row["url"] and row["vuln_type"] == "xss" for row in rows)
+
+
+def test_embedded_loopback_engagement_confirmation_contract(tmp_path):
+    with embedded_loopback_lab() as base:
+        result = run_loopback_engagement_confirmation_rate(base, output_dir=str(tmp_path))
+    card = result["scorecard"]
+    assert result["passed"] is True
+    assert card["total"] == 3
+    assert card["confirmed"] >= 2
+    assert card["unconfirmed"] >= 1
 
 
 def test_mock_lab_confirmation_rate_is_positive(juice_lab, tmp_path):

@@ -17,6 +17,12 @@ from core.engage.juiceshop import (
     run_juice_shop_confirmation_rate,
     seed_findings,
 )
+from core.engage.loopback_confirmation import (
+    LOOPBACK_ENGAGEMENT_SCHEMA,
+    LOOPBACK_REFLECT_PATH,
+    run_loopback_engagement_confirmation_rate,
+    seed_loopback_engagement_findings,
+)
 from core.engage.ledger import COVERAGE_SCHEMA, build_coverage_ledger, open_coverage_rows
 from core.engage.planner import (
     ENGAGE_STEPS,
@@ -60,8 +66,12 @@ __all__ = [
     "host_from_target",
     "identify_juice_shop",
     "juice_shop_reachable",
+    "LOOPBACK_ENGAGEMENT_SCHEMA",
+    "LOOPBACK_REFLECT_PATH",
     "run_juice_shop_confirmation_rate",
+    "run_loopback_engagement_confirmation_rate",
     "seed_findings",
+    "seed_loopback_engagement_findings",
     "init_engagement",
     "load_config",
     "next_hint",

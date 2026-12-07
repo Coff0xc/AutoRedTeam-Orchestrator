@@ -138,22 +138,28 @@ def score_open_redirect(base_url: str) -> Dict[str, Any]:
 
 
 def score_juice_shop_confirmation(base_url: str) -> Dict[str, Any]:
-    """Score the Juice Shop confirmation-rate mock on the shared loopback lab."""
+    """Score loopback engagement confirmation on the shared accuracy lab."""
     _require_loopback(base_url)
-    from core.engage.juiceshop import run_juice_shop_confirmation_rate
+    from core.engage.loopback_confirmation import run_loopback_engagement_confirmation_rate
 
     with tempfile.TemporaryDirectory() as output_dir:
-        result = run_juice_shop_confirmation_rate(base_url, output_dir=output_dir)
+        result = run_loopback_engagement_confirmation_rate(base_url, output_dir=output_dir)
     card = result.get("scorecard") or {}
     confirmed = int(card.get("confirmed") or 0)
     total = int(card.get("total") or 0)
     unconfirmed = int(card.get("unconfirmed") or 0)
     rate = card.get("confirmation_rate")
-    passed = bool(result.get("passed")) and confirmed >= 1 and unconfirmed >= 1 and total >= 2
+    passed = (
+        bool(result.get("passed"))
+        and confirmed >= 2
+        and unconfirmed >= 1
+        and total >= 3
+    )
     return {
         "schema": ACCURACY_SCHEMA,
-        "detector": "juice_shop_confirmation",
-        "engagement_schema": card.get("schema"),
+        "detector": "engagement_confirmation",
+        "engagement_schema": result.get("schema"),
+        "scorecard_schema": result.get("scorecard_schema") or card.get("schema"),
         "passed": passed,
         "summary": {
             "confirmed": confirmed,
