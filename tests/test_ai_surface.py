@@ -593,17 +593,23 @@ def test_diff_ignores_description_trailing_whitespace():
     assert result.findings == []
 
 
-def test_action_v3_1_still_runs_ai_surface_scan():
+def test_action_example_pins_self_audit_not_v3_1_default():
     action = Path("action.yml").read_text(encoding="utf-8")
     example = Path(".github/workflows/self-audit.example.yml").read_text(encoding="utf-8")
     readme = Path("README.md").read_text(encoding="utf-8")
+    active = Path(".github/workflows/security-scan.example.yml").read_text(encoding="utf-8")
 
     assert "python -m cli.main ai-surface scan" in action
     assert "python -m cli.main ai-surface diff" in action
     assert "--ci" in action
     assert "default: 'self-audit'" in action
-    assert "uses: Coff0xc/AutoRedTeam-Orchestrator@v3.1" in example
-    assert "uses: Coff0xc/AutoRedTeam-Orchestrator@v3.1" in readme
+    assert "uses: Coff0xc/AutoRedTeam-Orchestrator@main" in example
+    assert "mode: self-audit" in example
+    assert "uses: Coff0xc/AutoRedTeam-Orchestrator@main" in readme
+    assert "mode: self-audit" in readme
+    assert "mode: target-scan" in active
+    assert "@v3.1" not in example
+    assert "@v3.1" not in active
 
 
 def test_risk_terms_match_tokens_not_substrings(tmp_path: Path):

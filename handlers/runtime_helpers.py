@@ -200,7 +200,8 @@ def complete_handler_runtime_action(
             error=error,
         )
         ar.register_runtime_run(run_state)
-        return run_state.to_dict()
+        body = run_state.to_dict()
+        return body if isinstance(body, dict) else {"run_state": body}
     return {}
 
 

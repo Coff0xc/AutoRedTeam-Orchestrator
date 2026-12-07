@@ -715,3 +715,38 @@ class TestHandlersErrorMessages:
             assert "未预期错误" in warning_call
             assert "ValueError" in warning_call
             assert "custom error" in warning_call
+
+    def test_missing_wheel_engine_fails_at_registration(self):
+        """缺实验引擎包时在注册层失败，而不是留到调用时 ImportError。"""
+        import importlib.util
+
+        import pytest
+
+        from core.capability_manifest import CapabilityManifestError
+        from handlers import register_all_handlers
+
+        real = importlib.util.find_spec
+
+        def fake(name, package=None):
+            if name == "core.exploit":
+                return None
+            return real(name, package)
+
+        with patch("importlib.util.find_spec", side_effect=fake):
+            with pytest.raises(CapabilityManifestError, match="core.exploit"):
+                register_all_handlers(MagicMock(), MagicMock(), MagicMock(), profile="active-lab")
+
+    def test_safe_profile_does_not_require_excluded_engines(self):
+        import importlib.util
+
+        from handlers import register_all_handlers
+
+        real = importlib.util.find_spec
+
+        def fake(name, package=None):
+            if name == "core.exploit":
+                return None
+            return real(name, package)
+
+        with patch("importlib.util.find_spec", side_effect=fake):
+            register_all_handlers(MagicMock(), MagicMock(), MagicMock(), profile="safe")

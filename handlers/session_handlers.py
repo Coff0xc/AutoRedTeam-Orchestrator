@@ -9,6 +9,17 @@ from .error_handling import ErrorCategory, extract_target, handle_errors, valida
 from .tooling import tool
 
 
+def _target_label(target: Any) -> str:
+    """Read a session target from ``Target.value`` or a legacy ``url`` attribute."""
+    value = getattr(target, "value", None)
+    if isinstance(value, str) and value:
+        return value
+    url = getattr(target, "url", None)
+    if isinstance(url, str):
+        return url
+    return "" if target is None else str(target)
+
+
 def register_session_tools(mcp, counter, logger):
     """注册会话管理工具
 
@@ -69,7 +80,7 @@ def register_session_tools(mcp, counter, logger):
         return {
             "success": True,
             "session_id": session_id,
-            "target": context.target.url,
+            "target": _target_label(context.target),
             "status": context.status.value,
             "phase": context.phase.value,
             "vulns_found": len(context.vulnerabilities),
@@ -97,7 +108,7 @@ def register_session_tools(mcp, counter, logger):
             "sessions": [
                 {
                     "session_id": s.session_id,
-                    "target": s.target.url,
+                    "target": _target_label(s.target),
                     "status": s.status.value,
                     "phase": s.phase.value,
                 }

@@ -1,9 +1,12 @@
-# AutoRedTeam Security Scan — 示例 workflow
-# 将此文件复制到使用方项目的 .github/workflows/ 目录下
+# AutoRedTeam Security Scan — 显式授权扫描示例
+# 默认产品示例是 self-audit.example.yml（静态自审，不接触目标）。
+# 这个文件只有在写明 mode: target-scan 时才扫描 URL。
+# 不要依赖旧 tag v3.1：那个 tag 不写 mode 就会默认主动扫描。
 #
 # 前置条件:
-#   1. 在仓库 Settings > Secrets 中添加 SCAN_TARGET (目标 URL)
-#   2. 确保仓库已开启 GitHub Advanced Security (SARIF 上传需要)
+#   1. 目标所有者已经书面授权
+#   2. 在仓库 Settings > Secrets 中添加 SCAN_TARGET (目标 URL)
+#   3. 确保仓库已开启 GitHub Advanced Security (SARIF 上传需要)
 
 name: Security Scan
 
@@ -25,8 +28,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: AutoRedTeam Scan
-        uses: Coff0xc/AutoRedTeam-Orchestrator@v3.1
+        uses: Coff0xc/AutoRedTeam-Orchestrator@main
         with:
+          mode: target-scan
           target: ${{ github.event.inputs.target || secrets.SCAN_TARGET }}
           severity-threshold: high
           output-format: sarif
