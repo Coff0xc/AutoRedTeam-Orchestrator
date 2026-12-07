@@ -82,11 +82,18 @@ __all__ = list(_EXPORTS)
 
 def __getattr__(name: str) -> Any:
     module_name = _EXPORTS.get(name)
-    if module_name is None:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    value = getattr(importlib.import_module(module_name, __name__), name)
-    globals()[name] = value
-    return value
+    if module_name is not None:
+        value = getattr(importlib.import_module(module_name, __name__), name)
+        globals()[name] = value
+        return value
+    # Submodule names (manager, update_manager, poc_engine, auto_exploit) are not
+    # exports. Python 3.10's mock importer getattr's them and must receive the module.
+    try:
+        module = importlib.import_module(f".{name}", __name__)
+    except ModuleNotFoundError:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
+    globals()[name] = module
+    return module
 
 
 def __dir__() -> list[str]:

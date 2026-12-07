@@ -465,7 +465,10 @@ def _get_validator(validation_type: str) -> Callable[[str], bool]:
             "path": lambda x: InputValidator.validate_file_path(x, allow_absolute=True)[0],
         }
 
-        return validators.get(validation_type, lambda x: True)
+        chosen = validators.get(validation_type)
+        if not callable(chosen):
+            return lambda _value: True
+        return cast(Callable[[str], bool], chosen)
 
     except ImportError:
         # validators 模块不可用时返回始终拒绝的验证器（fail-closed）

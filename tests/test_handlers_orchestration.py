@@ -425,9 +425,10 @@ class TestExploitVulnerabilityTool:
         mock_feedback_result = MagicMock()
         mock_feedback_result.success = True
         mock_feedback_result.result = mock_exploit_result
-        mock_feedback_result.attempts = 2
-        mock_feedback_result.adjustments_made = ["encoding_change"]
-        mock_feedback_result.final_strategy = "url_encoded"
+        mock_feedback_result.total_attempts = 2
+        mock_feedback_result.adjustments_applied = ["encoding_change"]
+        mock_feedback_result.final_error = None
+        mock_feedback_result.retry_context = None
 
         detection = {
             "vulnerable": True,
@@ -611,10 +612,10 @@ class TestExploitOrchestrateTool:
         mock_orch_result = MagicMock()
         mock_orch_result.success = True
         mock_orch_result.total_detections = 3
-        mock_orch_result.exploited_count = 2
-        mock_orch_result.successful_count = 1
+        mock_orch_result.attempted = 2
+        mock_orch_result.successful = 1
         mock_orch_result.results = [mock_single]
-        mock_orch_result.execution_time_ms = 5000
+        mock_orch_result.total_time_ms = 5000
 
         detections = [
             {
@@ -838,25 +839,18 @@ class TestAnalyzeExploitFailureTool:
         """测试正常分析失败原因"""
         registered_tools, _, _ = _make_mcp_and_register()
 
-        mock_reason1 = MagicMock(value="waf_block")
-        mock_reason2 = MagicMock(value="payload_filtered")
-
         mock_analysis = MagicMock()
-        mock_analysis.primary_reason = mock_reason1
-        mock_analysis.failure_reasons = [mock_reason1, mock_reason2]
+        mock_analysis.reason = MagicMock(name="WAF_BLOCKED")
+        mock_analysis.reason.name = "WAF_BLOCKED"
         mock_analysis.confidence = 0.85
-        mock_analysis.waf_detected = True
-        mock_analysis.waf_type = "cloudflare"
-        mock_analysis.rate_limited = False
-        mock_analysis.payload_filtered = True
-        mock_analysis.is_false_positive = False
-        mock_analysis.error_details = "WAF returned 403"
+        mock_analysis.description = "WAF returned 403"
+        mock_analysis.evidence = []
         mock_analysis.suggestions = ["Try URL encoding", "Use chunked transfer"]
 
         mock_strategy = MagicMock()
         mock_strategy.name = "double_url_encode"
         mock_strategy.description = "Apply double URL encoding"
-        mock_strategy.parameters = {"encoding": "double_url"}
+        mock_strategy.params = {"encoding": "double_url"}
 
         with (
             patch("core.feedback.FailureAnalyzer") as MockAnalyzer,
@@ -881,7 +875,7 @@ class TestAnalyzeExploitFailureTool:
             )
 
             assert result["success"] is True
-            assert result["analysis"]["primary_reason"] == "waf_block"
+            assert result["analysis"]["primary_reason"] == "WAF_BLOCKED"
             assert result["analysis"]["waf_detected"] is True
             assert len(result["recommended_strategies"]) > 0
             assert result["suggestions"] == ["Try URL encoding", "Use chunked transfer"]

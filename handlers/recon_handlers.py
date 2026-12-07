@@ -132,10 +132,20 @@ async def _exec_subdomain_enum(
 ) -> Dict[str, Any]:
     from core.recon import async_enumerate_subdomains
 
-    results = await async_enumerate_subdomains(domain, methods=methods)
-    subdomains = [
-        {"subdomain": r.subdomain, "ip": r.ip, "source": r.source} for r in results[:limit]
-    ]
+    results = await async_enumerate_subdomains(domain, max_results=limit)
+    subdomains = []
+    for item in results[:limit]:
+        addresses = getattr(item, "ip_addresses", None)
+        if isinstance(addresses, list) and addresses:
+            ip = addresses[0] if isinstance(addresses[0], str) else None
+        else:
+            raw_ip = getattr(item, "ip", None)
+            ip = raw_ip if isinstance(raw_ip, str) else None
+        source = getattr(item, "source", None)
+        if not isinstance(source, str):
+            metadata = getattr(item, "metadata", None)
+            source = metadata.get("source") if isinstance(metadata, dict) else None
+        subdomains.append({"subdomain": item.subdomain, "ip": ip, "source": source})
     return {
         "success": True,
         "domain": domain,
@@ -147,13 +157,10 @@ async def _exec_subdomain_enum(
 async def _exec_dir_scan(
     url: str, wordlist: str, extensions: Optional[List[str]]
 ) -> Dict[str, Any]:
-    from core.recon import async_scan_directories
+    from core.recon.directory import DirectoryScanner
 
-    results = await async_scan_directories(
-        url,
-        wordlist=wordlist,
-        extensions=extensions,
-    )
+    scanner = DirectoryScanner(wordlist=wordlist or None, extensions=extensions)
+    results = await scanner.async_scan(url)
     directories = [
         {
             "path": r.path,
@@ -177,11 +184,26 @@ async def _exec_dns_lookup(domain: str, record_types: Optional[List[str]]) -> Di
 
     from core.recon import get_dns_records
 
-    results = await asyncio.to_thread(get_dns_records, domain, record_types=record_types)
+    results = await asyncio.to_thread(get_dns_records, domain)
+    payload = results.to_dict() if hasattr(results, "to_dict") else results
+    if record_types and isinstance(payload, dict):
+        wanted = {item.upper() for item in record_types}
+        rows = payload.get("records")
+        if isinstance(rows, list):
+            payload = {
+                **payload,
+                "records": [
+                    row
+                    for row in rows
+                    if isinstance(row, dict) and str(row.get("type", "")).upper() in wanted
+                ],
+            }
+        else:
+            payload = {key: value for key, value in payload.items() if str(key).upper() in wanted}
     return {
         "success": True,
         "domain": domain,
-        "records": results.to_dict() if hasattr(results, "to_dict") else results,
+        "records": payload,
     }
 
 

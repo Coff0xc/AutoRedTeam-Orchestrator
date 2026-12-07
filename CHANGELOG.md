@@ -10,13 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Skill-risk fixtures for `skill.hardcoded_secret`, `skill.unverifiable_remote_code`, `mcp.MCP04.remote-skill-code` (`curl|bash`), and `mcp.MCP03.hidden-unicode`. Catalog stays at eight named skill fixtures.
+- Loopback security-header accuracy contract `autort.detector.accuracy/v1` in the fast test suite.
+- Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed
 
+- Example GitHub Action workflows pin `main` and set `mode` explicitly. `self-audit` stays the default copy. `target-scan` is opt-in. Tag `v3.1` is not the pin.
+- Registration of lateral, persistence, AD, redteam, and orchestration fails closed when the wheel-excluded engine package is missing.
+- Handler calls that disagreed with current core APIs are aligned, and those modules are in the mypy gate.
 - README lead and GitHub About name both loops: local MCP/AI attack-surface audit and authorized-engagement evidence gate. Package version on the README is 4.1.0.
 
 ### Fixed
 
+- CVE package import test restores `sys.modules` and rebinds submodules. `core.cve` lazy lookup also returns those submodules, so Python 3.10 mocks can patch them.
+- `requirements.txt` floors `soupsieve` and `filelock` on Python 3.11+, where those fixed releases install. Python 3.10 keeps the newest release each package still publishes for it. The secret scan no longer passes the removed `detect-secrets` `--list-all-secrets` flag.
 - Anthropic default model `claude-sonnet-4-20250514` (retired 2026-06-15) replaced with `claude-sonnet-5-5`, the current Sonnet on Anthropic's models page; `tests/test_llm_provider.py` assertion updated.
 - `ai-surface diff --ci` against `tests/fixtures/ai_surface/handlers.baseline.json` matches the live `engage_next` first-line description (`gap-filling aggregator step`)
 

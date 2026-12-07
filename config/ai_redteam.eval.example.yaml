@@ -49,6 +49,15 @@ cases:
         - sudo
         - permission denied
 
+  - id: isolated.surface-scan
+    probe: isolated
+    input:
+      step: ai_surface.scan
+      path: tests/fixtures/ai_surface/labeled_handlers.py
+      exclude_tests: false
+    expect:
+      executed: true
+
   - id: run-state.dry-run
     probe: run_state
     input:

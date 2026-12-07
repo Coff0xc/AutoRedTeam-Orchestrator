@@ -2,7 +2,7 @@
 
 Honest limits of the default product. Pair this page with `autort ai-surface ledger`.
 
-The package version is `4.1.0` in `_version.py` only. The GitHub Action pin stays `Coff0xc/AutoRedTeam-Orchestrator@v3.1`.
+The package version is `4.1.0` in `_version.py` only. Example workflows pin `main` and set `mode` (`self-audit` by default, `target-scan` only when the file says so). Tag `v3.1` stays unmoved and still defaults to `target-scan`.
 
 ## OWASP MCP Top 10
 
@@ -103,6 +103,12 @@ The planner reads that index (assets/facts/findings/unverified keys), not recon 
 `engage status` and `engage run` include `autort.engage.coverage/v1`: examined / ruled_out / open
 over in-scope phases, discovered ports, and findings. An empty finding list still has a phase
 denominator; `coverage_rate` is null when total is 0.
+
+## Local contracts added beside the gaps
+
+`autort.detector.accuracy/v1` scores the security-header detector on a loopback lab in the fast suite. It is not a public accuracy number for the other detectors. `eval-run` probe `isolated` executes one allowlisted local step inside the runtime loop and records network deny plus a blocked shell. It does not start the P3 harness.
+
+Wheel installs that select `active-lab` or `full` fail at handler registration when `core.exploit` or the other excluded engine packages are absent.
 
 ## Still open in the tree
 

@@ -38,17 +38,25 @@ def register_cloud_security_tools(mcp, counter, logger):
         from core.cloud_security import KubernetesTester, scan_k8s_manifest
 
         if manifest_path:
-            findings = scan_k8s_manifest(manifest_path)
-        else:
-            tester = KubernetesTester(config={"namespace": namespace})
-            findings = tester.scan()
+            summary = scan_k8s_manifest(manifest_path)
+            findings = summary.get("findings", [])
+            rows = findings if isinstance(findings, list) else [findings]
+            return {
+                "success": True,
+                "findings": rows,
+                "critical": summary.get("critical", 0),
+                "high": summary.get("high", 0),
+                "total": summary.get("total", len(rows)),
+            }
 
+        tester = KubernetesTester(config={"namespace": namespace})
+        found = tester.scan()
         return {
             "success": True,
-            "findings": [f.to_dict() for f in findings],
-            "critical": len([f for f in findings if f.severity.value == "critical"]),
-            "high": len([f for f in findings if f.severity.value == "high"]),
-            "total": len(findings),
+            "findings": [item.to_dict() for item in found],
+            "critical": len([item for item in found if item.severity.value == "critical"]),
+            "high": len([item for item in found if item.severity.value == "high"]),
+            "total": len(found),
         }
 
     @tool(mcp)
@@ -93,8 +101,14 @@ def register_cloud_security_tools(mcp, counter, logger):
         """
         from core.cloud_security import scan_aws
 
-        result = scan_aws(region=region, services=services)
+        if services:
+            return {
+                "success": False,
+                "error": "scan_aws has no services filter; omit services to scan the region",
+                "region": region,
+            }
 
+        result = scan_aws(region=region)
         return {
             "success": True,
             "region": region,

@@ -35,7 +35,7 @@ def diff_surface_inventory(
         saved_findings = []
 
     previous = _index(saved_findings)
-    seen = _index(finding.to_dict() for finding in current.findings)
+    seen = _index([finding.to_dict() for finding in current.findings])
 
     for key, item in seen.items():
         saved = previous.get(key)
