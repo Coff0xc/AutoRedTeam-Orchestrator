@@ -109,6 +109,10 @@ class HTTPResponse:
         """检查是否为重定向响应"""
         return 300 <= self.status_code < 400
 
+    def header(self, name: str, default: str = "") -> str:
+        """Case-insensitive header lookup (normalized keys are lowercased)."""
+        return self.headers.get(name.lower(), default)
+
     @property
     def is_client_error(self) -> bool:
         """检查是否为客户端错误 (4xx)"""
@@ -496,6 +500,8 @@ class HTTPClient:
         Raises:
             HTTPError: 请求失败
         """
+        allow_redirects = kwargs.pop("allow_redirects", None)
+
         # 构建请求上下文
         request_ctx = RequestContext(
             method=method.upper(),
@@ -533,6 +539,9 @@ class HTTPClient:
                 client = self._get_sync_client()
 
                 if HTTPX_AVAILABLE and isinstance(client, httpx.Client):
+                    httpx_kwargs = dict(kwargs)
+                    if allow_redirects is not None:
+                        httpx_kwargs["follow_redirects"] = allow_redirects
                     raw_response = client.request(
                         method=request_ctx.method,
                         url=request_ctx.url,
@@ -541,12 +550,15 @@ class HTTPClient:
                         data=request_ctx.data,
                         json=request_ctx.json,
                         timeout=request_ctx.timeout,
-                        **kwargs,
+                        **httpx_kwargs,
                     )
                     elapsed = time.time() - start_time
                     response = self._build_response(raw_response, elapsed, "httpx")
 
                 elif REQUESTS_AVAILABLE:
+                    requests_kwargs = dict(kwargs)
+                    if allow_redirects is not None:
+                        requests_kwargs["allow_redirects"] = allow_redirects
                     raw_response = client.request(
                         method=request_ctx.method,
                         url=request_ctx.url,
@@ -555,7 +567,7 @@ class HTTPClient:
                         data=request_ctx.data,
                         json=request_ctx.json,
                         timeout=request_ctx.timeout,
-                        **kwargs,
+                        **requests_kwargs,
                     )
                     elapsed = time.time() - start_time
                     response = self._build_response(raw_response, elapsed, "requests")

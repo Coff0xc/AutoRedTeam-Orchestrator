@@ -43,6 +43,7 @@ class TestCLIHelp:
         assert "attack-surface" in result.output.lower() or "audit" in result.output.lower()
         assert "ai-surface" in result.output
         assert "engage" in result.output
+        assert "accuracy-lab" in result.output
         assert "capabilities" in result.output
         assert "skills" in result.output
         assert "runtime-api" not in result.output
@@ -536,6 +537,26 @@ class TestCLIAIRedTeamConvert:
         assert result.exit_code == 0
         assert payload["result"]["converter"] == "base64"
         assert payload["result"]["metadata"]["modifies_payload"] is True
+
+
+class TestCLIAccuracyLab:
+    """Loopback accuracy suite CLI (safe, no external target)."""
+
+    def test_accuracy_lab_embedded_passes(self):
+        from cli.main import app
+
+        result = runner.invoke(app, ["accuracy-lab", "--ci"])
+        assert result.exit_code == 0, result.output
+        payload = json.loads(result.stdout)
+        assert payload["passed"] is True
+        assert payload["suite"] == "loopback-local/v1"
+        assert len(payload["cases"]) == 4
+
+    def test_accuracy_lab_rejects_public_url(self):
+        from cli.main import app
+
+        result = runner.invoke(app, ["accuracy-lab", "--url", "http://example.com"])
+        assert result.exit_code == 2
 
 
 class TestCLIAuthKey:
