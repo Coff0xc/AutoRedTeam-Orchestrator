@@ -1144,6 +1144,34 @@ def engage_resume_cmd(
     engage_run_cmd(path=path, dry_run=False, max_steps=None, ci=False, output=output)
 
 
+@app.command("accuracy-lab")
+def accuracy_lab_cmd(
+    url: Optional[str] = typer.Option(
+        None,
+        "--url",
+        help="Loopback lab base URL. Omit to start the embedded in-process lab.",
+    ),
+    output: Optional[str] = typer.Option(None, "--output", "-o", help="输出文件路径"),
+    ci: bool = typer.Option(False, "--ci", help="CI 模式: 任一用例未通过时返回非零退出码"),
+):
+    """Run the loopback detector accuracy suite (headers, CORS, redirect, Juice mock)."""
+    from core.detectors.accuracy_lab import run_local_accuracy_suite
+    from core.detectors.loopback_lab import embedded_loopback_lab
+
+    try:
+        if url:
+            report = run_local_accuracy_suite(url)
+        else:
+            with embedded_loopback_lab() as lab_url:
+                report = run_local_accuracy_suite(lab_url)
+    except ValueError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    _output(report, output)
+    if ci and not report.get("passed"):
+        raise typer.Exit(2)
+
+
 @engage_app.command("confirmation-rate")
 def engage_confirmation_rate_cmd(
     url: str = typer.Option(

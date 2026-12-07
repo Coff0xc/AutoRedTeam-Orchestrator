@@ -6,10 +6,7 @@ This lab runs in the fast suite.
 
 from __future__ import annotations
 
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Iterator
-from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -22,112 +19,15 @@ from core.detectors.accuracy_lab import (
     score_open_redirect,
     score_security_headers,
 )
+from core.detectors.loopback_lab import embedded_loopback_lab
 
 pytestmark = [pytest.mark.unit]
 
 
-def _redirects_externally(target: str) -> bool:
-    lowered = target.lower()
-    return (
-        lowered.startswith("http://") or lowered.startswith("https://") or lowered.startswith("//")
-    )
-
-
-class _LocalAccuracyLab(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:
-        parsed = urlparse(self.path)
-        path = parsed.path.rstrip("/") or "/"
-        query = parse_qs(parsed.query, keep_blank_values=True)
-
-        if path == "/missing":
-            self._send(200, b"ok")
-            return
-        if path == "/present":
-            self._send(
-                200,
-                b"ok",
-                headers={
-                    "Content-Security-Policy": "default-src 'self'; script-src 'self'",
-                    "X-Frame-Options": "DENY",
-                    "X-Content-Type-Options": "nosniff",
-                },
-            )
-            return
-        if path == "/cors/weak":
-            self._send(200, b"ok", headers={"Access-Control-Allow-Origin": "*"})
-            return
-        if path == "/cors/strict":
-            self._send(200, b"ok")
-            return
-        if path == "/redirect/vuln":
-            target = (query.get("redirect") or ["/"])[0]
-            if _redirects_externally(target):
-                self._redirect(302, target)
-            else:
-                self._redirect(302, "/")
-            return
-        if path == "/redirect/safe":
-            self._redirect(302, "/local")
-            return
-        if path == "/rest/products/search":
-            needle = (query.get("q") or [""])[0]
-            if any(mark in needle for mark in ("'", '"', ";")):
-                body = b'{"error":{"message":"SQLITE_ERROR: near \\")\\": syntax error"}}'
-                self._send(500, body, "application/json")
-                return
-            self._send(200, b'{"status":"success","data":[]}', "application/json")
-            return
-        if path == "/":
-            html = (
-                b"<html><head><title>OWASP Juice Shop</title></head>"
-                b"<body>Juice Shop</body></html>"
-            )
-            self._send(200, html, "text/html; charset=utf-8")
-            return
-        self._send(404, b"missing")
-
-    def log_message(self, format: str, *args) -> None:  # noqa: A003
-        return
-
-    def _send(
-        self,
-        status: int,
-        body: bytes,
-        content_type: str = "text/plain",
-        headers: dict[str, str] | None = None,
-    ) -> None:
-        self.send_response(status)
-        for key, value in (headers or {}).items():
-            self.send_header(key, value)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _redirect(self, status: int, location: str) -> None:
-        try:
-            location.encode("latin-1")
-        except UnicodeEncodeError:
-            self._send(400, b"unsupported redirect target")
-            return
-        self.send_response(status)
-        self.send_header("Location", location)
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-
-
 @pytest.fixture
 def accuracy_lab() -> Iterator[str]:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), _LocalAccuracyLab)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    host, port = server.server_address[:2]
-    try:
-        yield "http://%s:%s" % (host, port)
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=2)
+    with embedded_loopback_lab() as base_url:
+        yield base_url
 
 
 def test_local_accuracy_suite_passes(accuracy_lab: str):
