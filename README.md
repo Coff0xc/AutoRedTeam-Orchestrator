@@ -445,10 +445,10 @@ findings = await reporter.export_findings(format="json")
 
 ## GitHub Action
 
-The example sets `mode` on purpose. Current `main` defaults the Action to `self-audit`. The `v3.1` tag still defaults to `target-scan`, and that mode requires a `target`. The tag was not moved when the default changed.
+The copied example pins `main` and sets `mode: self-audit`. That is the 4.1.0 Action: a static read of the calling repo. Tag `v3.1` still defaults to `target-scan` and was not moved. Do not copy that tag without `mode: self-audit`.
 
 ```yaml
-- uses: Coff0xc/AutoRedTeam-Orchestrator@v3.1
+- uses: Coff0xc/AutoRedTeam-Orchestrator@main
   with:
     mode: self-audit
     path: '.'
@@ -665,7 +665,7 @@ Detector algorithms, speed, and thresholds stay where they are until an authoriz
 
 The older `poc` plus `list` shortcut stays while `labels.json` pins it.
 
-Tag `v3.1` stays where it is. Callers who want the `self-audit` default set `mode`, or they track `main`.
+Tag `v3.1` stays where it is and still defaults to `target-scan`. The example workflows pin `main` and set `mode` themselves. Callers who stay on `v3.1` set `mode: self-audit`.
 
 Effect labels are checked against target-shaped parameter names at reconcile time. `session_create` and `engage_init` are the pinned mismatches.
 

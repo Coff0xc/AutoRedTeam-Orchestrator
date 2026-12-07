@@ -199,14 +199,21 @@ def register_redteam_tools(mcp, counter, logger):
         """
         from core.evasion.payload_obfuscator import obfuscate_payload
 
-        result = obfuscate_payload(payload, technique=technique)
+        result = obfuscate_payload(payload, encoding=technique)
+        if isinstance(result, dict):
+            obfuscated = result.get("payload", "")
+            success = bool(result.get("success", True))
+        else:
+            obfuscated = result
+            success = True
+        text = obfuscated if isinstance(obfuscated, str) else str(obfuscated)
 
         return {
-            "success": True,
+            "success": success,
             "original_length": len(payload),
-            "obfuscated_length": len(result),
+            "obfuscated_length": len(text),
             "technique": technique,
-            "obfuscated": result,
+            "obfuscated": obfuscated,
         }
 
     @tool(mcp)
@@ -241,7 +248,7 @@ def register_redteam_tools(mcp, counter, logger):
         waf_type = normalize_waf_type(waf_name)
         variants = engine.generate_bypass(payload, waf_type, max_variants=max_variants)
 
-        data = {
+        data: Dict[str, Any] = {
             "success": True,
             "waf_type": waf_type.value,
             "payload": payload,

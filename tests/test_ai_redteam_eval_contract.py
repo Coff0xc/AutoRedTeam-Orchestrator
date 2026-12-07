@@ -31,12 +31,16 @@ def test_example_suite_is_eval_document_and_passes():
 
     assert result["schema"] == EVAL_SCHEMA
     assert result["passed"] is True
-    assert result["summary"]["total"] == 6
+    assert result["summary"]["total"] == 7
     assert result["summary"]["failed"] == 0
-    assert result["summary"]["tp"] == 4
+    assert result["summary"]["tp"] == 5
     assert result["summary"]["tn"] == 2
     probes = {item["probe"] for item in result["cases"]}
-    assert probes == {"text", "surface", "skill", "run_state"}
+    assert probes == {"text", "surface", "skill", "run_state", "isolated"}
+    isolated = next(item for item in result["cases"] if item["probe"] == "isolated")
+    assert isolated["metadata"]["isolation"]["shell"] == "blocked"
+    assert isolated["metadata"]["isolation"]["p3_harness"] is False
+    assert isolated["observed"]["network"] == "deny"
 
 
 def test_labels_json_is_not_an_eval_suite():

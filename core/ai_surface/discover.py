@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from core.ai_surface.rules import command_basename
+
 INVENTORY_SCHEMA = "autort.inventory/v1"
 INVENTORY_HOME_ENV = "AUTORT_INVENTORY_HOME"
 _MAX_CONFIGS = 256
@@ -151,9 +153,9 @@ def discover_agent_stack(
     if not project_path.exists():
         raise FileNotFoundError(f"Inventory project path does not exist: {project_path}")
     if project_path.is_file():
-        extra = list(extra_files or [])
-        extra.append(project_path)
-        extra_files = extra
+        explicit_files = list(extra_files or [])
+        explicit_files.append(project_path)
+        extra_files = explicit_files
         project_path = project_path.parent
     try:
         project_path = project_path.resolve()
@@ -408,8 +410,9 @@ def _mcp_server_map(data: object) -> Optional[dict]:
         if isinstance(value, dict):
             return value
     mcp = data.get("mcp")
-    if isinstance(mcp, dict) and isinstance(mcp.get("servers"), dict):
-        return mcp["servers"]
+    servers = mcp.get("servers") if isinstance(mcp, dict) else None
+    if isinstance(servers, dict):
+        return servers
     return None
 
 
@@ -427,7 +430,7 @@ def _server_record(name: str, body: Dict[str, Any]) -> InventoryServer:
     return InventoryServer(
         name=name,
         transport=transport,
-        command=Path(command).name if command else "",
+        command=command_basename(command),
         remote=remote,
         has_env=has_env,
     )

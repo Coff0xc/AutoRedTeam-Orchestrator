@@ -30,6 +30,7 @@ AutoRedTeam MCP Handlers
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import sys
 from typing import Any, Callable, cast
 
@@ -65,6 +66,34 @@ _REGISTER_LOADERS = {
     "register_prompt_handlers": "prompt_handlers",
     "register_resource_handlers": "resource_handlers",
 }
+
+# Packages omitted from the default wheel. A handler that needs one of them
+# must fail at registration, not on the first call.
+_HANDLER_ENGINE_PACKAGES = {
+    "lateral": ("core.lateral",),
+    "persistence": ("core.persistence",),
+    "ad": ("core.ad",),
+    "redteam": (
+        "core.c2",
+        "core.lateral",
+        "core.evasion",
+        "core.credential",
+        "core.privilege_escalation",
+        "core.post_exploit",
+        "core.exfiltration",
+    ),
+    "orchestration": ("core.exploit",),
+}
+
+
+def _missing_engine_packages(handler: str) -> list[str]:
+    """Return wheel-excluded engines this handler imports inside its tools."""
+    missing: list[str] = []
+    for package in _HANDLER_ENGINE_PACKAGES.get(handler, ()):
+        if importlib.util.find_spec(package) is None:
+            missing.append(package)
+    return missing
+
 
 __all__ = [
     "register_recon_tools",
@@ -260,6 +289,13 @@ def register_all_handlers(mcp, counter, logger, *, profile: str = "full"):
             continue
         profiled_mcp = _ProfiledMCP(mcp, counter, selected_profile, handler)
         try:
+            missing = _missing_engine_packages(handler)
+            if missing:
+                raise CapabilityManifestError(
+                    f"handler {handler!r} ({name}) requires {', '.join(missing)}, "
+                    "which this install does not ship; refusing to register surfaces "
+                    "that would raise ImportError when called"
+                )
             register_func = getattr(sys.modules[__name__], register_name)
             register_func(profiled_mcp, counter_view, handler_logger)
         except CapabilityManifestError:

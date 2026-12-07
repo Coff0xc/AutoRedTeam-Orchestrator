@@ -126,7 +126,8 @@ def register_resource_handlers(mcp, counter, logger):
         try:
             from core.security.mcp_auth_middleware import _auth_config
 
-            config["auth_mode"] = _auth_config["mode"].value
+            mode = _auth_config["mode"]
+            config["auth_mode"] = getattr(mode, "value", mode)
         except Exception:
             pass
 

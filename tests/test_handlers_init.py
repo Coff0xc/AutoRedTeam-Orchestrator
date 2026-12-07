@@ -162,12 +162,28 @@ _MIXED_PROFILE_ENGINES = (
 )
 
 
+def _forget_loaded(name: str) -> None:
+    """Drop a module from the import cache and from its parent package.
+
+    Python 3.10 resolves ``patch("pkg.mod.attr")`` through the parent attribute.
+    If that attribute still points at a module removed from ``sys.modules``, the
+    patch lands on the stale module and a later ``from pkg.mod import attr``
+    loads a fresh, unpatched copy.
+    """
+    sys.modules.pop(name, None)
+    parent_name, _, child = name.rpartition(".")
+    parent = sys.modules.get(parent_name)
+    # Membership on __dict__ avoids a lazy package __getattr__ that would reload it.
+    if parent is not None and child and child in getattr(parent, "__dict__", {}):
+        delattr(parent, child)
+
+
 def _drop_modules(names: tuple[str, ...]) -> None:
     for name in names:
-        sys.modules.pop(name, None)
+        _forget_loaded(name)
     for loaded in list(sys.modules):
         if any(loaded.startswith(name + ".") for name in names):
-            sys.modules.pop(loaded, None)
+            _forget_loaded(loaded)
 
 
 def test_safe_profile_does_not_import_mixed_profile_engines():
@@ -715,3 +731,38 @@ class TestHandlersErrorMessages:
             assert "未预期错误" in warning_call
             assert "ValueError" in warning_call
             assert "custom error" in warning_call
+
+    def test_missing_wheel_engine_fails_at_registration(self):
+        """缺实验引擎包时在注册层失败，而不是留到调用时 ImportError。"""
+        import importlib.util
+
+        import pytest
+
+        from core.capability_manifest import CapabilityManifestError
+        from handlers import register_all_handlers
+
+        real = importlib.util.find_spec
+
+        def fake(name, package=None):
+            if name == "core.exploit":
+                return None
+            return real(name, package)
+
+        with patch("importlib.util.find_spec", side_effect=fake):
+            with pytest.raises(CapabilityManifestError, match="core.exploit"):
+                register_all_handlers(MagicMock(), MagicMock(), MagicMock(), profile="active-lab")
+
+    def test_safe_profile_does_not_require_excluded_engines(self):
+        import importlib.util
+
+        from handlers import register_all_handlers
+
+        real = importlib.util.find_spec
+
+        def fake(name, package=None):
+            if name == "core.exploit":
+                return None
+            return real(name, package)
+
+        with patch("importlib.util.find_spec", side_effect=fake):
+            register_all_handlers(MagicMock(), MagicMock(), MagicMock(), profile="safe")
