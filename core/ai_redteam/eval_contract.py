@@ -20,7 +20,15 @@ from core.ai_redteam.scorers import evaluate_text
 from core.reporting.sarif import findings_to_sarif
 
 EVAL_SCHEMA = "autort.eval/v1"
-_PROBES = frozenset({"text", "surface", "skill", "run_state"})
+_PROBES = frozenset({"text", "surface", "skill", "run_state", "isolated"})
+_ISOLATED_STEPS = frozenset(
+    {
+        "ai_surface.scan",
+        "ai_surface.scan_skills",
+        "ai_surface.scan_mcp_config",
+        "skill.read",
+    }
+)
 
 
 def is_eval_suite(data: Mapping[str, Any]) -> bool:
@@ -159,6 +167,8 @@ def _evaluate_case(raw: Any, base_dir: Path) -> Dict[str, Any]:
             return _eval_surface(case_id, payload, expect, base_dir)
         if probe == "skill":
             return _eval_skill(case_id, payload, expect, base_dir)
+        if probe == "isolated":
+            return _eval_isolated(case_id, payload, expect, base_dir)
         return _eval_run_state(case_id, payload, expect)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return _case_result(
@@ -330,6 +340,106 @@ def _eval_run_state(
         observed={"passed": bool(result.get("passed")), "failed_cases": failed},
         outcome=_outcome(expected_positive, observed_positive and matched),
     )
+
+
+def _eval_isolated(
+    case_id: str,
+    payload: Mapping[str, Any],
+    expect: Mapping[str, Any],
+    base_dir: Path,
+) -> Dict[str, Any]:
+    """Run one allowlisted local step inside the runtime loop.
+
+    The loop keeps network deny and refuses shell and browser kinds. This
+    probe does not start the paused P3 harness and does not call a model.
+    """
+    from core.agent_runtime.loop import run_runtime_document
+
+    step = str(payload.get("step") or "").strip()
+    kind = str(payload.get("kind") or "tool_call").strip().lower()
+    isolation = {
+        "executor": "runtime-loop",
+        "network": "deny",
+        "shell": "blocked",
+        "p3_harness": False,
+    }
+    if kind in {"shell", "browser"} or step not in _ISOLATED_STEPS:
+        return _case_result(
+            case_id=case_id,
+            probe="isolated",
+            passed=False,
+            severity="high",
+            evidence=[f"step {step!r} kind {kind!r} is outside the isolated allowlist"],
+            expected=dict(expect),
+            observed={"executed": False, "isolation": isolation},
+            outcome="fn",
+            metadata={"isolation": isolation},
+        )
+    inputs = {key: value for key, value in payload.items() if key not in {"step", "kind"}}
+    plan = {
+        "schema": "autort.runtime/v1",
+        "kind": "runtime_plan",
+        "name": f"eval-isolated-{case_id}",
+        "mode": "local",
+        "max_steps": 1,
+        "steps": [
+            {
+                "name": step,
+                "kind": "tool_call",
+                "inputs": inputs,
+                "policy": {"network_policy": "deny", "risk_level": "low"},
+            }
+        ],
+    }
+    result = run_runtime_document(plan, allow_local=True, base_dir=base_dir)
+    run_state = result.get("run_state") if isinstance(result, Mapping) else {}
+    actions = _isolated_actions(run_state if isinstance(run_state, Mapping) else {})
+    action = actions[0] if actions else {}
+    status = str(action.get("status") or "")
+    policy = action.get("policy") if isinstance(action.get("policy"), Mapping) else {}
+    network = str(policy.get("network_policy") or "")
+    executed = status == "completed"
+    isolation_ok = (
+        network == "deny"
+        and str(action.get("kind") or "") not in {"shell", "browser"}
+        and not bool((result.get("loop") or {}).get("allow_model"))
+    )
+    expected_executed = bool(expect.get("executed", True))
+    matched = executed == expected_executed and isolation_ok
+    return _case_result(
+        case_id=case_id,
+        probe="isolated",
+        passed=matched,
+        severity="info" if matched else "high",
+        evidence=[
+            f"status={status or 'missing'}",
+            f"network={network or 'missing'}",
+            "shell=blocked",
+            "p3_harness=false",
+        ],
+        expected={"executed": expected_executed, "network": "deny", "shell": "blocked"},
+        observed={
+            "executed": executed,
+            "network": network,
+            "shell": "blocked",
+            "status": status,
+        },
+        outcome=_outcome(expected_executed, executed and matched),
+        metadata={"isolation": isolation, "step": step},
+    )
+
+
+def _isolated_actions(run_state: Mapping[str, Any]) -> List[Mapping[str, Any]]:
+    flow = run_state.get("flow") if isinstance(run_state.get("flow"), Mapping) else {}
+    tasks = flow.get("tasks") if isinstance(flow.get("tasks"), list) else []
+    actions: List[Mapping[str, Any]] = []
+    for task in tasks:
+        if not isinstance(task, Mapping):
+            continue
+        for action in task.get("actions") or []:
+            if isinstance(action, Mapping):
+                actions.append(action)
+    return actions
 
 
 def _case_result(

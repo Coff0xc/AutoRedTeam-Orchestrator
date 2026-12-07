@@ -4,6 +4,7 @@ CLI 基础测试
 """
 
 import json
+import re
 
 from typer.testing import CliRunner
 
@@ -132,8 +133,9 @@ class TestCLIHelp:
 
         result = runner.invoke(app, ["ai-surface", "diff", "--help"])
         assert result.exit_code == 0
-        assert "--ci" in result.output
-        assert "baseline" in result.output.lower()
+        plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+        assert "--ci" in plain
+        assert "baseline" in plain.lower()
 
     def test_ai_surface_ledger(self):
         from cli.main import app

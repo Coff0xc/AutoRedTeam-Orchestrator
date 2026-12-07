@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, cast
 
 import yaml
 
@@ -27,6 +27,7 @@ from core.agent_runtime.models import (
     ActionStatus,
     AgentRunState,
     Flow,
+    RiskLevel,
     RunMode,
     Task,
     agent_run_state_from_dict,
@@ -325,10 +326,10 @@ def _action_from_step(raw: Mapping[str, Any]) -> Action:
     default_network = "controlled" if name in ENGAGE_STEPS and not dry else "deny"
     return Action(
         name=name,
-        kind=kind,
+        kind=ActionKind(kind),
         inputs=dict(inputs),
         policy=ActionPolicy(
-            risk_level=str(policy_raw.get("risk_level") or "low"),
+            risk_level=RiskLevel(str(policy_raw.get("risk_level") or "low")),
             requires_human_gate=bool(policy_raw.get("requires_human_gate", False)),
             allowed_in_dry_run=bool(policy_raw.get("allowed_in_dry_run", True)),
             network_policy=str(policy_raw.get("network_policy") or default_network),
@@ -374,19 +375,25 @@ def _dispatch(action: Action, run_state: AgentRunState, base_dir: Path) -> Dict[
         from core.engage.runner import dispatch_engage_step, empty_state
 
         engage_state = run_state.metadata.setdefault("engage_state", empty_state())
-        return _await_coro(
-            dispatch_engage_step(
-                action.name, inputs, engage_state, dry_run=_step_dry_run(inputs, run_state)
-            )
+        return cast(
+            Dict[str, Any],
+            _await_coro(
+                dispatch_engage_step(
+                    action.name, inputs, engage_state, dry_run=_step_dry_run(inputs, run_state)
+                )
+            ),
         )
     if action.name in AGGREGATOR_STEPS:
         from core.agent_runtime.aggregators import dispatch_aggregator_step
 
         engage_state = run_state.metadata.setdefault("engage_state", empty_aggregator_state())
-        return _await_coro(
-            dispatch_aggregator_step(
-                action.name, inputs, engage_state, dry_run=_step_dry_run(inputs, run_state)
-            )
+        return cast(
+            Dict[str, Any],
+            _await_coro(
+                dispatch_aggregator_step(
+                    action.name, inputs, engage_state, dry_run=_step_dry_run(inputs, run_state)
+                )
+            ),
         )
     if action.name in MODEL_STEPS:
         return _dispatch_engage_pick(action, run_state)

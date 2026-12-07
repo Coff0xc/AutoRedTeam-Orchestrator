@@ -334,7 +334,8 @@ def register_evidence_tools(mcp, counter, logger):
         if deep:
             if param and isinstance(payload, str) and payload:
                 stat_verifier = StatisticalVerifier(
-                    sample_size=_STAT_SAMPLE_SIZE, timeout=_STAT_TIMEOUT
+                    sample_size=_STAT_SAMPLE_SIZE,
+                    timeout=max(1, int(_STAT_TIMEOUT)),
                 )
                 stat_result = await asyncio.to_thread(
                     stat_verifier.verify_time_based,

@@ -20,7 +20,9 @@ litellm>=1.101.0,<2.0.0
 python-nmap>=0.7.1,<1.0.0
 shodan>=1.31.0,<2.0.0
 censys>=2.2.0,<3.0.0
-dnspython>=2.5.0,<3.0.0
+# 2.9.x requires Python 3.11. 3.10 stays on the newest release it can install.
+dnspython>=2.9.2,<3.0.0; python_version >= "3.11"
+dnspython>=2.8.0,<2.9.0; python_version < "3.11"
 whois>=0.9.27,<1.0.0
 paramiko>=5.0.0,<6.0.0
 
@@ -46,6 +48,11 @@ python-docx>=1.1.0,<2.0.0
 
 # HTML/XML parsing (actually used)
 beautifulsoup4>=4.12.0,<5.0.0
+# Transitive floors. soupsieve 4 and filelock 4 require Python 3.11.
+soupsieve>=4.0.0,<5.0.0; python_version >= "3.11"
+soupsieve>=2.10,<3.0.0; python_version < "3.11"
+filelock>=4.3.0,<5.0.0; python_version >= "3.11"
+filelock>=3.20.0,<4.0.0; python_version < "3.11"
 
 # CLI (actually used)
 click>=8.1.0,<9.0.0

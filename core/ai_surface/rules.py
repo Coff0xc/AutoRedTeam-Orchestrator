@@ -7,7 +7,6 @@ connect, and never execute a package manager.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Iterable, List, Sequence
 
 from core.ai_surface.models import SurfaceFinding, SurfaceRiskLevel, max_risk
@@ -366,8 +365,16 @@ def rule_id_for_issues(issues: Sequence[str]) -> str:
     return ""
 
 
+def command_basename(command: str) -> str:
+    """Last path segment, including Windows ``\\`` separators on any host."""
+    text = str(command or "").strip().replace("\\", "/")
+    if not text:
+        return ""
+    return text.rstrip("/").rsplit("/", 1)[-1]
+
+
 def _unpinned_packages(command: str, args: Sequence[str]) -> List[str]:
-    name = Path(command or "").name.lower()
+    name = command_basename(command).lower()
     if name not in _PACKAGE_COMMANDS:
         return []
     unpinned: List[str] = []

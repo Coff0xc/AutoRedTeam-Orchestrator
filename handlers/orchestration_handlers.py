@@ -207,6 +207,29 @@ async def _exec_cve_auto_exploit(
     return payload
 
 
+def _feedback_error(feedback_result: Any) -> Optional[str]:
+    final_error = getattr(feedback_result, "final_error", None)
+    return str(final_error) if final_error else None
+
+
+def _feedback_summary(feedback_result: Any) -> Dict[str, Any]:
+    """Map ``FeedbackResult`` fields onto the handler feedback object."""
+    applied = list(getattr(feedback_result, "adjustments_applied", None) or [])
+    final_name = None
+    if applied and isinstance(applied[-1], dict):
+        final_name = applied[-1].get("strategy") or applied[-1].get("type")
+    retry_context = getattr(feedback_result, "retry_context", None)
+    failures = []
+    if retry_context is not None:
+        failures = [item.reason.name for item in getattr(retry_context, "failures", []) or []]
+    return {
+        "attempts": getattr(feedback_result, "total_attempts", 0),
+        "adjustments_made": applied,
+        "final_strategy": final_name,
+        "failure_reasons": failures,
+    }
+
+
 def register_orchestration_tools(mcp, counter, logger):
     """注册自动化渗透编排工具
 
@@ -476,27 +499,24 @@ def register_orchestration_tools(mcp, counter, logger):
                     "files": [f.to_dict() for f in result.files] if result.files else None,
                     "execution_time_ms": result.execution_time_ms,
                     "error": result.error,
-                    "feedback": {
-                        "attempts": feedback_result.attempts,
-                        "adjustments_made": feedback_result.adjustments_made,
-                        "final_strategy": feedback_result.final_strategy,
-                    },
+                    "feedback": _feedback_summary(feedback_result),
                     "runtime": runtime,
                 }
             else:
                 runtime = _complete_handler_runtime_action(
                     runtime_gate,
                     False,
-                    output={"success": False, "attempts": feedback_result.attempts},
-                    error=feedback_result.error,
+                    output={"success": False, "attempts": feedback_result.total_attempts},
+                    error=_feedback_error(feedback_result),
                 )
+                failed = _feedback_summary(feedback_result)
                 return {
                     "success": False,
-                    "error": feedback_result.error,
+                    "error": _feedback_error(feedback_result),
                     "feedback": {
-                        "attempts": feedback_result.attempts,
-                        "failure_reasons": feedback_result.failure_reasons,
-                        "adjustments_tried": feedback_result.adjustments_tried,
+                        "attempts": failed["attempts"],
+                        "failure_reasons": failed["failure_reasons"],
+                        "adjustments_tried": failed["adjustments_made"],
                     },
                     "runtime": runtime,
                 }
@@ -676,15 +696,15 @@ def register_orchestration_tools(mcp, counter, logger):
             bool(result.success),
             output={
                 "success": bool(result.success),
-                "successful_count": result.successful_count,
+                "successful_count": result.successful,
             },
         )
 
         return {
             "success": result.success,
             "total_detections": result.total_detections,
-            "exploited_count": result.exploited_count,
-            "successful_count": result.successful_count,
+            "exploited_count": result.attempted,
+            "successful_count": result.successful,
             "results": [
                 {
                     "vuln_type": r.vuln_type,
@@ -696,7 +716,7 @@ def register_orchestration_tools(mcp, counter, logger):
                 }
                 for r in result.results
             ],
-            "execution_time_ms": result.execution_time_ms,
+            "execution_time_ms": result.total_time_ms,
             "strategy_used": strategy.value,
             "runtime": runtime,
         }
@@ -939,32 +959,31 @@ def register_orchestration_tools(mcp, counter, logger):
         registry = StrategyRegistry()
         recommended_strategies = []
 
-        for reason in analysis.failure_reasons:
-            strategies = registry.get_strategies(reason)
-            for strategy in strategies[:2]:  # 每种原因最多2个建议
-                recommended_strategies.append(
-                    {
-                        "reason": reason.value,
-                        "strategy": strategy.name,
-                        "description": strategy.description,
-                        "parameters": strategy.parameters,
-                    }
-                )
+        reason = analysis.reason
+        reason_name = reason.name if hasattr(reason, "name") else str(reason)
+        for strategy in registry.get_strategies(reason)[:2]:
+            recommended_strategies.append(
+                {
+                    "reason": reason_name,
+                    "strategy": strategy.name,
+                    "description": strategy.description,
+                    "parameters": strategy.params,
+                }
+            )
 
         return {
             "success": True,
             "analysis": {
-                "primary_reason": (
-                    analysis.primary_reason.value if analysis.primary_reason else "unknown"
-                ),
-                "all_reasons": [r.value for r in analysis.failure_reasons],
+                "primary_reason": reason_name,
+                "all_reasons": [reason_name],
                 "confidence": analysis.confidence,
-                "waf_detected": analysis.waf_detected,
-                "waf_type": analysis.waf_type,
-                "rate_limited": analysis.rate_limited,
-                "payload_filtered": analysis.payload_filtered,
-                "is_false_positive": analysis.is_false_positive,
-                "error_details": analysis.error_details,
+                "waf_detected": reason_name == "WAF_BLOCKED",
+                "waf_type": None,
+                "rate_limited": reason_name == "RATE_LIMITED",
+                "payload_filtered": reason_name == "PAYLOAD_FILTERED",
+                "is_false_positive": reason_name == "FALSE_POSITIVE",
+                "error_details": analysis.description,
+                "evidence": list(analysis.evidence),
             },
             "recommended_strategies": recommended_strategies,
             "suggestions": analysis.suggestions,
@@ -1046,9 +1065,10 @@ def register_orchestration_tools(mcp, counter, logger):
             if not target or not cve_id:
                 raise ValueError("target and cve_id are required for cve_auto_exploit")
             payload = await _exec_cve_auto_exploit(target, cve_id, custom_vars)
-        if isinstance(payload, dict):
-            payload.setdefault("evidence", [])
-            payload.setdefault("verified", bool(payload.get("success")))
+        if not isinstance(payload, dict):
+            return {"success": False, "error": "exploit mode did not return an object"}
+        payload.setdefault("evidence", [])
+        payload.setdefault("verified", bool(payload.get("success")))
         return payload
 
     counter.add("orchestration", 12)

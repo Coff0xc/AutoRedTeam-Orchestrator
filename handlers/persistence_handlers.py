@@ -98,7 +98,7 @@ def register_persistence_tools(mcp, counter, logger):
         if not gate["allowed"]:
             return blocked_handler_runtime_response(gate)
 
-        kwargs = {"execute": execute}
+        kwargs: Dict[str, Any] = {"execute": execute}
         if core_method == "task" and trigger:
             kwargs["trigger"] = trigger
 
@@ -106,7 +106,7 @@ def register_persistence_tools(mcp, counter, logger):
 
         # windows_persist 返回 dict，直接使用
         if isinstance(result, dict):
-            payload = {
+            body = {
                 "success": result.get("success", False),
                 "method": method,
                 "name": name,
@@ -116,15 +116,15 @@ def register_persistence_tools(mcp, counter, logger):
                 "executed": result.get("executed", False),
                 "error": result.get("error"),
             }
-            payload["evidence"] = evidence_items(
+            body["evidence"] = evidence_items(
                 "persistence_windows",
                 "command",
                 f"Windows 持久化 {method} @ {result.get('location')}",
             )
-            payload["verified"] = bool(result.get("success", False))
+            body["verified"] = bool(result.get("success", False))
             return complete_handler_runtime_payload(
                 gate,
-                payload,
+                body,
                 summary_keys=("method", "location", "executed"),
             )
 
@@ -212,7 +212,7 @@ def register_persistence_tools(mcp, counter, logger):
         if not gate["allowed"]:
             return blocked_handler_runtime_response(gate)
 
-        kwargs = {"execute": execute}
+        kwargs: Dict[str, Any] = {"execute": execute}
         if core_method == "crontab" and schedule:
             kwargs["schedule"] = schedule
 
@@ -220,7 +220,7 @@ def register_persistence_tools(mcp, counter, logger):
 
         # linux_persist 返回 dict
         if isinstance(result, dict):
-            payload = {
+            body = {
                 "success": result.get("success", False),
                 "method": method,
                 "name": name,
@@ -231,15 +231,15 @@ def register_persistence_tools(mcp, counter, logger):
                 "executed": result.get("executed", False),
                 "error": result.get("error"),
             }
-            payload["evidence"] = evidence_items(
+            body["evidence"] = evidence_items(
                 "persistence_linux",
                 "command",
                 f"Linux 持久化 {method} @ {result.get('location')}",
             )
-            payload["verified"] = bool(result.get("success", False))
+            body["verified"] = bool(result.get("success", False))
             return complete_handler_runtime_payload(
                 gate,
-                payload,
+                body,
                 summary_keys=("method", "location", "executed"),
             )
 

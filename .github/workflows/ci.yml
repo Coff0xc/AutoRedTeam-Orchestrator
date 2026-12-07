@@ -37,12 +37,8 @@ jobs:
       - name: Type check with mypy
         # --follow-imports=silent keeps the gate on the modules listed here.
         # core/container.py was removed in 3.1.0.
-        # These handler modules typecheck. The rest still disagree with current
-        # core APIs, so they stay out until those calls are aligned:
-        # api_security, cloud_security, error_handling, evidence, misc,
-        # orchestration, persistence, recon, redteam, report, resource,
-        # runtime_helpers, session, supply_chain.
-        run: mypy --python-version 3.10 --ignore-missing-imports --no-strict-optional --follow-imports=silent core/result.py core/capability_manifest.py core/mcts_planner.py core/ai_surface core/agent_runtime core/reporting/sarif.py handlers/__init__.py handlers/ad_handlers.py handlers/ai_handlers.py handlers/cve_handlers.py handlers/detector_factory.py handlers/external_tools_handlers.py handlers/knowledge_handlers.py handlers/lateral_handlers.py handlers/mcts_handlers.py handlers/parallel_handlers.py handlers/prompt_handlers.py handlers/tooling.py
+        # Handler modules below are aligned with the current core APIs.
+        run: mypy --python-version 3.10 --ignore-missing-imports --no-strict-optional --follow-imports=silent core/result.py core/capability_manifest.py core/mcts_planner.py core/ai_surface core/agent_runtime core/reporting/sarif.py handlers/__init__.py handlers/ad_handlers.py handlers/ai_handlers.py handlers/api_security_handlers.py handlers/cloud_security_handlers.py handlers/cve_handlers.py handlers/detector_factory.py handlers/error_handling.py handlers/evidence_handlers.py handlers/external_tools_handlers.py handlers/knowledge_handlers.py handlers/lateral_handlers.py handlers/mcts_handlers.py handlers/misc_handlers.py handlers/orchestration_handlers.py handlers/parallel_handlers.py handlers/persistence_handlers.py handlers/prompt_handlers.py handlers/recon_handlers.py handlers/redteam_handlers.py handlers/report_handlers.py handlers/resource_handlers.py handlers/runtime_helpers.py handlers/session_handlers.py handlers/supply_chain_handlers.py handlers/tooling.py
 
   test-windows:
     runs-on: windows-latest
@@ -97,7 +93,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          # dnspython 2.9.x, which fixes the audited CVEs, requires 3.11.
+          python-version: '3.11'
 
       - name: Install security tools
         run: pip install bandit pip-audit safety
@@ -117,8 +114,8 @@ jobs:
 
       - name: Check for hardcoded secrets
         run: |
-          pip install detect-secrets
-          detect-secrets scan core/ utils/ handlers/ --list-all-secrets
+          pip install 'detect-secrets>=1.5.0,<2'
+          detect-secrets scan core/ utils/ handlers/ | python -c "import json,sys; data=json.load(sys.stdin); results=data.get('results') or {}; count=sum(len(v) for v in results.values()); print('detect-secrets scan completed: %s candidate(s) in %s file(s)' % (count, len(results)))"
 
   test:
     runs-on: ubuntu-latest
@@ -197,7 +194,7 @@ jobs:
 
       - name: Check the installed wheel boundary
         run: |
-          pip install pytest
+          pip install pytest pytest-asyncio
           pytest tests/test_wheel_boundary.py -m slow -q --tb=short
         env:
           AUTORT_WHEEL: dist

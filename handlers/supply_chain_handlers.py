@@ -33,16 +33,20 @@ def register_supply_chain_tools(mcp, counter, logger):
         Returns:
             SBOM数据
         """
-        from core.supply_chain.sbom_generator import SBOMGenerator
+        from core.supply_chain.sbom_generator import SBOMFormat, SBOMGenerator
 
-        generator = SBOMGenerator()
-        sbom = generator.generate(project_path, format=output_format)
+        try:
+            fmt = SBOMFormat(output_format.strip().lower())
+        except ValueError:
+            fmt = SBOMFormat.CYCLONEDX
+        generator = SBOMGenerator(project_path)
+        sbom = generator.generate(fmt)
 
         return {
             "success": True,
             "project": project_path,
-            "format": output_format,
-            "sbom": sbom if isinstance(sbom, dict) else sbom.to_dict(),
+            "format": fmt.value,
+            "sbom": sbom,
         }
 
     @tool(mcp)
@@ -62,13 +66,14 @@ def register_supply_chain_tools(mcp, counter, logger):
         from core.supply_chain.dependency_scanner import DependencyScanner
 
         scanner = DependencyScanner()
-        results = scanner.scan(project_path)
+        results = scanner.scan_project(project_path)
+        vulns = results.get("vulnerabilities", []) if isinstance(results, dict) else []
 
         return {
             "success": True,
             "project": project_path,
-            "vulnerabilities": results if isinstance(results, list) else [results],
-            "total": len(results) if isinstance(results, list) else 1,
+            "vulnerabilities": vulns if isinstance(vulns, list) else [vulns],
+            "total": len(vulns) if isinstance(vulns, list) else 1,
         }
 
     @tool(mcp)
@@ -85,10 +90,14 @@ def register_supply_chain_tools(mcp, counter, logger):
         Returns:
             安全发现
         """
-        from core.supply_chain.cicd_security import CICDScanner
+        from pathlib import Path
 
-        scanner = CICDScanner()
-        findings = scanner.scan(config_path)
+        from core.supply_chain.cicd_security import scan_cicd
+
+        path = Path(config_path)
+        project = str(path.parent if path.is_file() else path)
+        report = scan_cicd(project)
+        findings = report.get("findings", []) if isinstance(report, dict) else []
 
         return {
             "success": True,

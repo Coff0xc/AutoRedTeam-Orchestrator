@@ -271,3 +271,7 @@ class VulnerabilityVerifier:
         if cls._real_class is None:
             cls._real_class = get_vulnerability_verifier_class()
         return cls._real_class(*args, **kwargs)
+
+    def batch_verify(self, findings: List[Dict[str, Any]]) -> List[VerificationResult]:
+        """Type-checker surface. ``__new__`` returns the real verifier instance."""
+        raise RuntimeError("VulnerabilityVerifier proxy was invoked directly")

@@ -4,7 +4,7 @@ API安全工具处理器
       security_headers_score, full_api_scan
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from .error_handling import (
     ErrorCategory,
@@ -40,19 +40,16 @@ def register_api_security_tools(mcp, counter, logger):
         Returns:
             JWT安全问题
         """
-        from core.api_security import JWTTester, decode_jwt, quick_jwt_test
+        from core.api_security import JWTTester, decode_jwt
 
-        # 先解码查看基本信息
+        # 先解码查看基本信息。quick_jwt_test 需要 target 和 token。
         decoded = decode_jwt(token)
 
-        # 执行安全测试
+        vulns: List[Dict[str, Any]] = []
         if target:
             tester = JWTTester(target, token)
             results = tester.test()
-
             vulns = [r.to_dict() for r in results if r.vulnerable]
-        else:
-            vulns = quick_jwt_test(token)
 
         return {
             "success": True,
@@ -147,7 +144,8 @@ def register_api_security_tools(mcp, counter, logger):
         """
         from core.api_security import OAuthTester
 
-        tester = OAuthTester(url, client_id=client_id)
+        config = {"client_id": client_id} if client_id else None
+        tester = OAuthTester(url, config=config)
         results = tester.test()
 
         vulns = [r.to_dict() for r in results if r.vulnerable]

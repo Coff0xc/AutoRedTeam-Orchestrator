@@ -382,8 +382,9 @@ def _mcp_server_map(data: object) -> Optional[dict]:
         if isinstance(value, dict):
             return value
     mcp = data.get("mcp")
-    if isinstance(mcp, dict) and isinstance(mcp.get("servers"), dict):
-        return mcp["servers"]
+    servers = mcp.get("servers") if isinstance(mcp, dict) else None
+    if isinstance(servers, dict):
+        return servers
     return None
 
 
