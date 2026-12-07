@@ -79,12 +79,7 @@ def run_loopback_engagement_confirmation_rate(
     unconfirmed = int(card.get("unconfirmed") or 0)
     total = int(card.get("total") or 0)
     rate = card.get("confirmation_rate")
-    passed = (
-        confirmed >= 2
-        and unconfirmed >= 1
-        and total >= 3
-        and rate not in (None, 0, 0.0)
-    )
+    passed = confirmed >= 2 and unconfirmed >= 1 and total >= 3 and rate not in (None, 0, 0.0)
     return {
         "success": True,
         "passed": passed,

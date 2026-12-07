@@ -149,12 +149,7 @@ def score_juice_shop_confirmation(base_url: str) -> Dict[str, Any]:
     total = int(card.get("total") or 0)
     unconfirmed = int(card.get("unconfirmed") or 0)
     rate = card.get("confirmation_rate")
-    passed = (
-        bool(result.get("passed"))
-        and confirmed >= 2
-        and unconfirmed >= 1
-        and total >= 3
-    )
+    passed = bool(result.get("passed")) and confirmed >= 2 and unconfirmed >= 1 and total >= 3
     return {
         "schema": ACCURACY_SCHEMA,
         "detector": "engagement_confirmation",
