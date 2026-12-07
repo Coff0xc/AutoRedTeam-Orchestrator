@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from core.ai_surface.rules import command_basename
+
 INVENTORY_SCHEMA = "autort.inventory/v1"
 INVENTORY_HOME_ENV = "AUTORT_INVENTORY_HOME"
 _MAX_CONFIGS = 256
@@ -428,7 +430,7 @@ def _server_record(name: str, body: Dict[str, Any]) -> InventoryServer:
     return InventoryServer(
         name=name,
         transport=transport,
-        command=Path(command).name if command else "",
+        command=command_basename(command),
         remote=remote,
         has_env=has_env,
     )

@@ -114,6 +114,15 @@ class TestAsyncUtils:
         assert len(results) == 5
 
 
+def _without_clock(text: str) -> str:
+    import json
+
+    loaded = json.loads(text)
+    loaded.pop("created_at", None)
+    loaded.pop("generated_at", None)
+    return json.dumps(loaded, sort_keys=True)
+
+
 class TestReportGenerator:
     """测试报告生成器"""
 
@@ -202,7 +211,8 @@ class TestReportGenerator:
             with open(path, encoding="utf-8") as handle:
                 written = handle.read()
             assert payload not in written
-            assert written == json_report
+            assert "\\u003c" in written
+            assert _without_clock(written) == _without_clock(json_report)
 
     def test_generate_markdown_report(self):
         """测试生成 Markdown 报告"""

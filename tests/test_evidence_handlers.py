@@ -326,9 +326,11 @@ async def test_verify_finding_deep_adds_statistical_evidence():
         )
 
     fake_stat.verify_time_based.assert_called_once()
-    assert response["data"]["verified"] is True
-    assert response["data"]["verification_confidence"] == "high"
     assert len(response["data"]["evidence"]) == 1
+    assert response["data"]["verification_confidence"] == "high"
+    # A statistical row without a stored response receipt stays unconfirmed.
+    assert response["data"]["verified"] is False
+    assert "no independent verification provenance" in response["data"]["missing_checks"]
 
 
 @pytest.mark.asyncio
