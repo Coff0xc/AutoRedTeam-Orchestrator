@@ -11,7 +11,7 @@ The model can decide. This program keeps the permission, the evidence, and the r
 ![Version](https://img.shields.io/badge/version-4.1.0-orange)
 ![Status](https://img.shields.io/badge/status-Beta%20%2F%20Research%20Preview-yellow)
 
-[Maturity notes](docs/capability-maturity.md) · [Trust boundaries](docs/security-model.md) · [Gaps](GAPS.md) · [Security audits](docs/security-audits/)
+[Maturity notes](docs/capability-maturity.md) · [Trust boundaries](docs/security-model.md) · [Gaps](GAPS.md) · [Security audits](docs/security-audits/) · [Disclaimer](DISCLAIMER.md)
 
 Companion tool: **[AI API Key Scanner](https://github.com/Coff0xc/Github-API-scan)** — find leaked OpenAI / Claude / Gemini / DeepSeek keys, pair each one with the relay URL beside it, and check if it still works.
 
