@@ -10,16 +10,25 @@ import pytest
 
 
 def test_cve_package_models_do_not_import_auto_exploit():
-    for name in list(sys.modules):
-        if name == "core.cve" or name.startswith("core.cve."):
-            sys.modules.pop(name, None)
+    saved = {
+        name: module
+        for name, module in list(sys.modules.items())
+        if name == "core.cve" or name.startswith("core.cve.")
+    }
+    for name in saved:
+        sys.modules.pop(name, None)
+    try:
+        from core.cve import CVEEntry, Severity
 
-    from core.cve import CVEEntry, Severity
-
-    assert CVEEntry is not None
-    assert Severity is not None
-    assert "core.cve.auto_exploit" not in sys.modules
-    assert "core.cve.ai_poc_generator" not in sys.modules
+        assert CVEEntry is not None
+        assert Severity is not None
+        assert "core.cve.auto_exploit" not in sys.modules
+        assert "core.cve.ai_poc_generator" not in sys.modules
+    finally:
+        for name in list(sys.modules):
+            if name == "core.cve" or name.startswith("core.cve."):
+                sys.modules.pop(name, None)
+        sys.modules.update(saved)
 
 
 class TestCVEEntry:
