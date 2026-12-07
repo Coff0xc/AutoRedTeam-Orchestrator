@@ -106,7 +106,7 @@ denominator; `coverage_rate` is null when total is 0.
 
 ## Local contracts added beside the gaps
 
-`autort.detector.accuracy/v1` scores the security-header detector on a loopback lab in the fast suite. It is not a public accuracy number for the other detectors. `eval-run` probe `isolated` executes one allowlisted local step inside the runtime loop and records network deny plus a blocked shell. It does not start the P3 harness.
+`autort.detector.accuracy/v1` suite `loopback-local/v1` scores security headers, CORS, open redirect, and a Juice Shop confirmation mock on one loopback lab in the fast suite. It is not a public accuracy number for the full detector catalog. `eval-run` probe `isolated` executes one allowlisted local step inside the runtime loop and records network deny plus a blocked shell. It does not start the P3 harness.
 
 Wheel installs that select `active-lab` or `full` fail at handler registration when `core.exploit` or the other excluded engine packages are absent.
 

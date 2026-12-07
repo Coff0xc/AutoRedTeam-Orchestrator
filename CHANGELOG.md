@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Skill-risk fixtures for `skill.hardcoded_secret`, `skill.unverifiable_remote_code`, `mcp.MCP04.remote-skill-code` (`curl|bash`), and `mcp.MCP03.hidden-unicode`. Catalog stays at eight named skill fixtures.
-- Loopback security-header accuracy contract `autort.detector.accuracy/v1` in the fast test suite.
+- Loopback accuracy suite `loopback-local/v1` (`autort.detector.accuracy/v1`) for headers, CORS, open redirect, and a Juice Shop confirmation mock in the fast test suite.
 - Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed
