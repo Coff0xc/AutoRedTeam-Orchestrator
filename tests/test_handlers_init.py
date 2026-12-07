@@ -162,12 +162,28 @@ _MIXED_PROFILE_ENGINES = (
 )
 
 
+def _forget_loaded(name: str) -> None:
+    """Drop a module from the import cache and from its parent package.
+
+    Python 3.10 resolves ``patch("pkg.mod.attr")`` through the parent attribute.
+    If that attribute still points at a module removed from ``sys.modules``, the
+    patch lands on the stale module and a later ``from pkg.mod import attr``
+    loads a fresh, unpatched copy.
+    """
+    sys.modules.pop(name, None)
+    parent_name, _, child = name.rpartition(".")
+    parent = sys.modules.get(parent_name)
+    # Membership on __dict__ avoids a lazy package __getattr__ that would reload it.
+    if parent is not None and child and child in getattr(parent, "__dict__", {}):
+        delattr(parent, child)
+
+
 def _drop_modules(names: tuple[str, ...]) -> None:
     for name in names:
-        sys.modules.pop(name, None)
+        _forget_loaded(name)
     for loaded in list(sys.modules):
         if any(loaded.startswith(name + ".") for name in names):
-            sys.modules.pop(loaded, None)
+            _forget_loaded(loaded)
 
 
 def test_safe_profile_does_not_import_mixed_profile_engines():
