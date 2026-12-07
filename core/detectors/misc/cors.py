@@ -122,8 +122,8 @@ class CORSDetector(BaseDetector):
         try:
             response = self.http_client.get(url, headers=headers)
 
-            acao = response.headers.get("Access-Control-Allow-Origin", "")
-            acac = response.headers.get("Access-Control-Allow-Credentials", "")
+            acao = response.header("Access-Control-Allow-Origin")
+            acac = response.header("Access-Control-Allow-Credentials")
 
             if acao == "*":
                 evidence = "CORS 配置允许任意 Origin (*)"
@@ -167,7 +167,7 @@ class CORSDetector(BaseDetector):
         try:
             response = self.http_client.get(url, headers=test_headers)
 
-            acao = response.headers.get("Access-Control-Allow-Origin", "")
+            acao = response.header("Access-Control-Allow-Origin")
 
             if acao == test_origin:
                 return self._create_result(
@@ -203,7 +203,7 @@ class CORSDetector(BaseDetector):
         try:
             response = self.http_client.get(url, headers=test_headers)
 
-            acao = response.headers.get("Access-Control-Allow-Origin", "")
+            acao = response.header("Access-Control-Allow-Origin")
 
             if acao == "null":
                 return self._create_result(
@@ -255,7 +255,7 @@ class CORSDetector(BaseDetector):
             try:
                 response = self.http_client.get(url, headers=test_headers)
 
-                acao = response.headers.get("Access-Control-Allow-Origin", "")
+                acao = response.header("Access-Control-Allow-Origin")
 
                 if acao == test_origin:
                     return self._create_result(
@@ -298,7 +298,7 @@ class CORSDetector(BaseDetector):
 
                 try:
                     response = self.http_client.get(url, headers=test_headers)
-                    acac = response.headers.get("Access-Control-Allow-Credentials", "")
+                    acac = response.header("Access-Control-Allow-Credentials")
 
                     if acac.lower() == "true":
                         results.append(
