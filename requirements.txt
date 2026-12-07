@@ -20,7 +20,9 @@ litellm>=1.101.0,<2.0.0
 python-nmap>=0.7.1,<1.0.0
 shodan>=1.31.0,<2.0.0
 censys>=2.2.0,<3.0.0
-dnspython>=2.9.2,<3.0.0
+# 2.9.x requires Python 3.11. 3.10 stays on the newest release it can install.
+dnspython>=2.9.2,<3.0.0; python_version >= "3.11"
+dnspython>=2.8.0,<2.9.0; python_version < "3.11"
 whois>=0.9.27,<1.0.0
 paramiko>=5.0.0,<6.0.0
 

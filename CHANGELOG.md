@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - CVE package import test restores `sys.modules`, so later CVE manager tests still see the mocked storage.
-- `requirements.txt` floors `dnspython`, `soupsieve`, and `filelock` above the releases `pip-audit` flags.
+- `requirements.txt` floors `soupsieve` and `filelock`, and uses `dnspython` 2.9.2 on Python 3.11+. The dependency audit runs on 3.11 because 2.9.x does not install on 3.10.
 - Anthropic default model `claude-sonnet-4-20250514` (retired 2026-06-15) replaced with `claude-sonnet-5-5`, the current Sonnet on Anthropic's models page; `tests/test_llm_provider.py` assertion updated.
 - `ai-surface diff --ci` against `tests/fixtures/ai_surface/handlers.baseline.json` matches the live `engage_next` first-line description (`gap-filling aggregator step`)
 
