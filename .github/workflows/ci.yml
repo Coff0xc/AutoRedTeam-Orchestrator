@@ -114,8 +114,8 @@ jobs:
 
       - name: Check for hardcoded secrets
         run: |
-          pip install detect-secrets
-          detect-secrets scan core/ utils/ handlers/ --list-all-secrets
+          pip install 'detect-secrets>=1.5.0,<2'
+          detect-secrets scan core/ utils/ handlers/ | python -c "import json,sys; data=json.load(sys.stdin); results=data.get('results') or {}; count=sum(len(v) for v in results.values()); print('detect-secrets scan completed: %s candidate(s) in %s file(s)' % (count, len(results)))"
 
   test:
     runs-on: ubuntu-latest

@@ -48,9 +48,11 @@ python-docx>=1.1.0,<2.0.0
 
 # HTML/XML parsing (actually used)
 beautifulsoup4>=4.12.0,<5.0.0
-# Transitive floors so pip-audit cannot resolve a vulnerable release.
-soupsieve>=4.0.0,<5.0.0
-filelock>=4.3.0,<5.0.0
+# Transitive floors. soupsieve 4 and filelock 4 require Python 3.11.
+soupsieve>=4.0.0,<5.0.0; python_version >= "3.11"
+soupsieve>=2.10,<3.0.0; python_version < "3.11"
+filelock>=4.3.0,<5.0.0; python_version >= "3.11"
+filelock>=3.20.0,<4.0.0; python_version < "3.11"
 
 # CLI (actually used)
 click>=8.1.0,<9.0.0
