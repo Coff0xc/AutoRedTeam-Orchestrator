@@ -115,10 +115,13 @@ class OpenRedirectDetector(BaseDetector):
                 - test_domain: 测试域名
                 - follow_redirects: 是否跟踪重定向
         """
-        super().__init__(config)
+        merged = dict(config or {})
+        if "follow_redirects" not in merged:
+            merged["follow_redirects"] = False
+        super().__init__(merged)
 
         self.test_domain = self.config.get("test_domain", self.TEST_DOMAIN)
-        self.follow_redirects = self.config.get("follow_redirects", False)
+        self.follow_redirects = bool(self.config.get("follow_redirects", False))
 
         # 更新 payload 中的测试域名
         self.payloads = [p.replace("evil.com", self.test_domain) for p in self.REDIRECT_PAYLOADS]
@@ -237,7 +240,7 @@ class OpenRedirectDetector(BaseDetector):
         """
         # 检查 3xx 重定向
         if 300 <= response.status_code < 400:
-            location = response.headers.get("Location", "")
+            location = response.header("Location")
 
             if self._is_external_redirect(location):
                 return (True, f"重定向到外部地址: {location}")
@@ -245,7 +248,7 @@ class OpenRedirectDetector(BaseDetector):
         # 检查响应中的重定向
         if hasattr(response, "history") and response.history:
             for r in response.history:
-                location = r.headers.get("Location", "")
+                location = r.header("Location")
                 if self._is_external_redirect(location):
                     return (True, f"重定向链包含外部地址: {location}")
 
