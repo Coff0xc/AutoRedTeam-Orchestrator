@@ -29,6 +29,14 @@ def test_cve_package_models_do_not_import_auto_exploit():
             if name == "core.cve" or name.startswith("core.cve."):
                 sys.modules.pop(name, None)
         sys.modules.update(saved)
+        parent = saved.get("core.cve")
+        if parent is not None:
+            for name, module in saved.items():
+                if not name.startswith("core.cve."):
+                    continue
+                child = name[len("core.cve.") :]
+                if "." not in child:
+                    setattr(parent, child, module)
 
 
 class TestCVEEntry:

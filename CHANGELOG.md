@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- CVE package import test restores `sys.modules`, so later CVE manager tests still see the mocked storage.
+- CVE package import test restores `sys.modules` and rebinds submodules. `core.cve` lazy lookup also returns those submodules, so Python 3.10 mocks can patch them.
 - `requirements.txt` floors `soupsieve` and `filelock` on Python 3.11+, where those fixed releases install. Python 3.10 keeps the newest release each package still publishes for it. The secret scan no longer passes the removed `detect-secrets` `--list-all-secrets` flag.
 - Anthropic default model `claude-sonnet-4-20250514` (retired 2026-06-15) replaced with `claude-sonnet-5-5`, the current Sonnet on Anthropic's models page; `tests/test_llm_provider.py` assertion updated.
 - `ai-surface diff --ci` against `tests/fixtures/ai_surface/handlers.baseline.json` matches the live `engage_next` first-line description (`gap-filling aggregator step`)
