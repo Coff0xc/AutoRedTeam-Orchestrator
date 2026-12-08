@@ -10,7 +10,7 @@
 # 检测内容: 高危 MCP 工具缺少 auth gate、target 参数缺校验、
 #           MCP 配置暴露通用命令运行时或明文 secret 等。
 #
-# 钉在当前 main 的 self-audit 行为（包版本 4.1.0）。
+# 钉在当前 main 的 self-audit 行为（包版本见 _version.py，当前 4.1.1）。
 # 旧 tag v3.1 的 Action 默认是 target-scan，不写 mode 就会去扫一个 URL。
 
 name: AI Surface Self-Audit

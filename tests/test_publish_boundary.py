@@ -137,7 +137,7 @@ def test_package_version_matches_changelog_cut():
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     heading = f"## [{__version__}] - "
-    assert __version__ == "4.1.0"
+    assert __version__ == "4.1.1"
     assert heading in changelog
     unreleased, released = changelog.split(heading, 1)
     assert "## [Unreleased]" in unreleased
