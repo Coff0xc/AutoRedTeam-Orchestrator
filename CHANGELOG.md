@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `autort.engage.loopback_confirmation/v1` on the embedded lab: SQLi plus `/reflect` XSS confirmed, homepage XSS self-report unconfirmed (live Juice Shop `confirmation-rate` stays two rows).
 - `autort accuracy-lab` runs the embedded loopback lab or scores a provided loopback URL (`--ci` exits non-zero on failure).
 - README and `AGENTS.md` document default local CI commands (`accuracy-lab`, `eval-run`, Action `self-audit` pin).
+- Ubuntu and Windows CI smoke runs `accuracy-lab --ci` alongside `eval-run` and engage dry-run pins.
 - Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed
