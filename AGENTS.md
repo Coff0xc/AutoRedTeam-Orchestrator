@@ -79,6 +79,7 @@ pytest -m "not slow"
 pytest tests/test_sdk.py
 pytest tests/test_sdk.py::test_name
 pytest --cov=core --cov=handlers --cov-report=html
+pytest tests/test_mcp_stdio_subprocess.py -m integration -q
 ```
 
 `pyproject.toml` already configures `tests/`, `pytest-asyncio` auto mode, strict markers, and the `slow`, `integration`, `e2e`, `network`, `unit`, and `security` markers. `tests/conftest.py` disables MCP auth checks during the test session so strict auth does not block unit tests. The CI Windows smoke job and Ubuntu test job also run:
