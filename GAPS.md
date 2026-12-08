@@ -64,13 +64,15 @@ Parent mixed-profile modules (`cve_handlers`, `ai_handlers`, `report_handlers`, 
 
 ## Live MCP protocol
 
-`tests/test_mcp_protocol.py` opens an in-process `mcp.Client` in `mode=legacy` (JSON-RPC `initialize` over in-memory streams). `tools/list`, `prompts/list`, and `resources/list` match the resident set for each profile. The test does not spawn `python mcp_stdio_server.py --stdio`.
+`tests/test_mcp_protocol.py` opens an in-process `mcp.Client` in `mode=legacy` (JSON-RPC `initialize` over in-memory streams). `tools/list`, `prompts/list`, and `resources/list` match the resident set for each profile. A subprocess `python mcp_stdio_server.py --stdio` pin is the next incremental step (optional `integration` job); default PR CI still uses the in-process client.
 
 ## Engagement scorecard
 
 `autort.engage.scorecard/v1` keeps `confirmed` / `unconfirmed` / `total`. Additive fields: `unverified`, `contradicted`, `confirmation_rate` (null when `total` is 0), per-row `proof` (`bound` / `none`), and `gaps`. `proof=bound` only when `provenance.bound` carries a stored request/response receipt (`autort.engage.provenance/v1`). `no_findings_is_not_clean` is the empty-run gap so a dry-run cannot read as a clean target.
 
-Juice Shop confirmation-rate: `autort engage confirmation-rate --url http://127.0.0.1:3000` after `docker compose -f docker-compose.lab.yml up -d`. It verifies `/rest/products/search?q=` (SQLi) and a homepage XSS self-report so the denominator has confirmed and unconfirmed rows. `--ci` exits 2 when `confirmation_rate` is 0 or empty. Default Windows/Ubuntu jobs skip this (`integration`/`network`). A loopback Juice Shop-shaped mock pins the contract in `tests/test_engage_juiceshop.py`.
+Juice Shop confirmation-rate: `autort engage confirmation-rate --url http://127.0.0.1:3000` after `docker compose -f docker-compose.lab.yml up -d`. It verifies `/rest/products/search?q=` (SQLi) and a homepage XSS self-report so the denominator has confirmed and unconfirmed rows. `--ci` exits 2 when `confirmation_rate` is 0 or empty. Default Windows/Ubuntu jobs skip the live lab (`integration`/`network`).
+
+Loopback engagement confirmation (`autort.engage.loopback_confirmation/v1`): embedded accuracy lab adds `/reflect?q=` so verify can bind a second XSS receipt. `autort accuracy-lab --ci` requires three seeded rows (two confirmed, one unconfirmed). `tests/test_engage_juiceshop.py` still mocks two-row Juice Shop for `confirmation-rate` CLI; extended contract uses `embedded_loopback_lab` from `core/detectors/loopback_lab.py`.
 
 ## Orchestrator checkpoint/resume
 
@@ -106,7 +108,7 @@ denominator; `coverage_rate` is null when total is 0.
 
 ## Local contracts added beside the gaps
 
-`autort.detector.accuracy/v1` suite `loopback-local/v1` scores security headers, CORS, open redirect, and a Juice Shop confirmation mock on one loopback lab in the fast suite. It is not a public accuracy number for the full detector catalog. `eval-run` probe `isolated` executes one allowlisted local step inside the runtime loop and records network deny plus a blocked shell. It does not start the P3 harness.
+`autort.detector.accuracy/v1` suite `loopback-local/v1` scores security headers, CORS, open redirect, and loopback engagement confirmation on one embedded lab in the fast suite. It is not a public accuracy number for the full detector catalog. `eval-run` probe `isolated` executes one allowlisted local step inside the runtime loop and records network deny plus a blocked shell. It does not start the P3 harness.
 
 Wheel installs that select `active-lab` or `full` fail at handler registration when `core.exploit` or the other excluded engine packages are absent.
 

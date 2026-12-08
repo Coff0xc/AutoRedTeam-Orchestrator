@@ -51,7 +51,19 @@ autort skills catalog
 autort skills read --path ./skills/recon
 autort engage init http://127.0.0.1:3000 --profile scan
 autort engage run --dry-run --ci
+autort accuracy-lab --ci
+autort engage confirmation-rate --url http://127.0.0.1:3000 --ci
 ```
+
+Default local CI pins (loopback only; no live Juice Shop on the fast path):
+
+```bash
+python -m cli.main accuracy-lab --ci
+python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci
+python -m cli.main engage run --path config/engage.lab.example.yaml --dry-run --ci
+```
+
+GitHub Action example workflows pin `@main` with `mode: self-audit` (see `.github/workflows/self-audit.example.yml`). Do not copy tag `v3.1` without overriding `mode`.
 
 SDK smoke test:
 
@@ -72,6 +84,7 @@ pytest --cov=core --cov=handlers --cov-report=html
 `pyproject.toml` already configures `tests/`, `pytest-asyncio` auto mode, strict markers, and the `slow`, `integration`, `e2e`, `network`, `unit`, and `security` markers. `tests/conftest.py` disables MCP auth checks during the test session so strict auth does not block unit tests. The CI Windows smoke job and Ubuntu test job also run:
 
 ```bash
+python -m cli.main accuracy-lab --ci
 python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci
 python -m cli.main runtime-api run config/runtime.local.example.yaml --local --ci
 python -m cli.main engage run --path config/engage.lab.example.yaml --dry-run --ci
