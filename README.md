@@ -146,7 +146,7 @@ The Ubuntu `test` job and Windows `test-windows` job in [`.github/workflows/ci.y
 
 `accuracy-lab` starts an embedded HTTP server by default. Pass `--url http://127.0.0.1:<port>` to score an existing loopback lab that exposes the same routes.
 
-Live OWASP Juice Shop (`docker compose -f docker-compose.lab.yml up -d`) still uses `autort engage confirmation-rate --url http://127.0.0.1:3000 --ci`. That path seeds two rows (search SQLi plus homepage XSS self-report). The extra `/reflect` verifier row exists only on the embedded accuracy lab.
+Live OWASP Juice Shop (`docker compose -f docker-compose.lab.yml up -d`) still uses `autort engage confirmation-rate --url http://127.0.0.1:3000 --ci`. That path seeds two rows (search SQLi plus homepage XSS self-report). The extra `/reflect` verifier row exists only on the embedded accuracy lab. An optional manual GitHub workflow is [`.github/workflows/juiceshop-integration.example.yml`](.github/workflows/juiceshop-integration.example.yml) (`workflow_dispatch` only; not required on pull requests).
 
 For GitHub Actions, copy [`.github/workflows/self-audit.example.yml`](.github/workflows/self-audit.example.yml): pin `@main` and set `mode: self-audit`. Tag `v3.1` was not moved; it still defaults to `target-scan` unless you override `mode`.
 
