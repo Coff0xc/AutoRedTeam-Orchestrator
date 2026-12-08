@@ -150,6 +150,16 @@ Live OWASP Juice Shop (`docker compose -f docker-compose.lab.yml up -d`) still u
 
 For GitHub Actions, copy [`.github/workflows/self-audit.example.yml`](.github/workflows/self-audit.example.yml): pin `@main` and set `mode: self-audit`. Tag `v3.1` was not moved; it still defaults to `target-scan` unless you override `mode`.
 
+### Optional manual workflows
+
+These ship as **examples** with `workflow_dispatch` only. They are not part of the required PR checks in [`ci.yml`](.github/workflows/ci.yml). `tests/test_ai_surface.py` asserts they never use `pull_request` or `schedule` triggers.
+
+| Example workflow | What it runs |
+|---|---|
+| [`juiceshop-integration.example.yml`](.github/workflows/juiceshop-integration.example.yml) | Docker Juice Shop on `127.0.0.1:3000`, then `engage confirmation-rate --ci` and the live pytest pin |
+| [`mcp-stdio-integration.example.yml`](.github/workflows/mcp-stdio-integration.example.yml) | `pytest tests/test_mcp_stdio_subprocess.py` (spawns `mcp_stdio_server.py --stdio`) |
+| [`self-audit.example.yml`](.github/workflows/self-audit.example.yml) | Static `ai-surface` for copying into consumer repositories |
+
 ## Authorized engagement
 
 One YAML file is the session. Humans on the CLI and a model on MCP share it.
