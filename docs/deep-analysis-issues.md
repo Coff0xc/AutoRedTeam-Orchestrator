@@ -6,7 +6,7 @@
 
 All five items below were closed in 4.0.x; the original problem descriptions are kept as a record.
 
-## Status update (2026-12, package 4.1.0)
+## Status update (2026-12, package 4.1.1)
 
 Read [GAPS.md](../GAPS.md) and [CHANGELOG.md](../CHANGELOG.md) for current limits. Since the drafts were filed:
 
@@ -15,6 +15,7 @@ Read [GAPS.md](../GAPS.md) and [CHANGELOG.md](../CHANGELOG.md) for current limit
 - Default CI smoke (Ubuntu `test` + Windows `test-windows`) runs loopback pins: `accuracy-lab --ci`, `ai-redteam eval-run … --ci` (including probe `isolated`), `runtime-api run … --local --ci`, `engage run … --dry-run --ci`, and `ai-surface diff … --ci`.
 - Wheel registration fails closed when excluded engine packages are missing; aligned handler modules are in the CI mypy list (see `.github/workflows/ci.yml`).
 - Loopback engagement confirmation (`autort.engage.loopback_confirmation/v1`) extends the fast accuracy suite; live Juice Shop `confirmation-rate` stays an optional `integration`/`network` test.
+- Optional example workflows (`juiceshop-integration`, `mcp-stdio-integration`) are `workflow_dispatch` only; `test_optional_lab_workflows_are_manual_dispatch_only` guards PR triggers.
 
 Issue closure notes (2026-11-09):
 

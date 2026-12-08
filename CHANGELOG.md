@@ -7,10 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [4.1.1] - 2026-12-08
 
-- Optional `juiceshop-integration.example.yml` (`workflow_dispatch`): Docker Juice Shop on `127.0.0.1:3000`, `engage confirmation-rate --ci`, and the live pytest pin.
-- README optional-workflow table; `test_optional_lab_workflows_are_manual_dispatch_only` keeps live-lab examples off PR triggers.
+Product close-out and default local contracts (no new offensive engines). Tag `v3.1` is unchanged.
+
+### Added
 
 - Skill-risk fixtures for `skill.hardcoded_secret`, `skill.unverifiable_remote_code`, `mcp.MCP04.remote-skill-code` (`curl|bash`), and `mcp.MCP03.hidden-unicode`. Catalog stays at eight named skill fixtures.
 - Loopback accuracy suite `loopback-local/v1` (`autort.detector.accuracy/v1`) for headers, CORS, open redirect, and loopback engagement confirmation in the fast test suite.
@@ -18,8 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `autort accuracy-lab` runs the embedded loopback lab or scores a provided loopback URL (`--ci` exits non-zero on failure).
 - README and `AGENTS.md` document default local CI commands (`accuracy-lab`, `eval-run`, Action `self-audit` pin).
 - Ubuntu and Windows CI smoke runs `accuracy-lab --ci` alongside `eval-run` and engage dry-run pins.
-- `docs/deep-analysis*.md` point readers at 4.1.0 sources of truth; README default-contracts table matches full CI smoke list.
+- `docs/deep-analysis*.md` point readers at current package sources of truth; README default-contracts table matches full CI smoke list.
 - `tests/test_mcp_stdio_subprocess.py` (`integration`) spawns `mcp_stdio_server.py --stdio`; optional `mcp-stdio-integration.example.yml` workflow.
+- Optional `juiceshop-integration.example.yml` (`workflow_dispatch`): Docker Juice Shop on `127.0.0.1:3000`, `engage confirmation-rate --ci`, and the live pytest pin.
+- README optional-workflow table; `test_optional_lab_workflows_are_manual_dispatch_only` keeps live-lab examples off PR triggers.
 - Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed
@@ -27,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Example GitHub Action workflows pin `main` and set `mode` explicitly. `self-audit` stays the default copy. `target-scan` is opt-in. Tag `v3.1` is not the pin.
 - Registration of lateral, persistence, AD, redteam, and orchestration fails closed when the wheel-excluded engine package is missing.
 - Handler calls that disagreed with current core APIs are aligned, and those modules are in the mypy gate.
-- README lead and GitHub About name both loops: local MCP/AI attack-surface audit and authorized-engagement evidence gate. Package version on the README is 4.1.0.
+- README lead and GitHub About name both loops: local MCP/AI attack-surface audit and authorized-engagement evidence gate.
 
 ### Fixed
 

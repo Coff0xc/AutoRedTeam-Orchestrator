@@ -2,7 +2,7 @@
 
 Honest limits of the default product. Pair this page with `autort ai-surface ledger`.
 
-The package version is `4.1.0` in `_version.py` only. Example workflows pin `main` and set `mode` (`self-audit` by default, `target-scan` only when the file says so). Tag `v3.1` stays unmoved and still defaults to `target-scan`.
+The package version is `4.1.1` in `_version.py` only. Example workflows pin `main` and set `mode` (`self-audit` by default, `target-scan` only when the file says so). Tag `v3.1` stays unmoved and still defaults to `target-scan`.
 
 ## OWASP MCP Top 10
 

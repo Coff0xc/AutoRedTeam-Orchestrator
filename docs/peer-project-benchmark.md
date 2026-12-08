@@ -27,7 +27,7 @@ AutoRedTeam-Orchestrator is currently positioned as a **research preview** AI re
 
 - CLI: `autort`, covering scan, detect, exploit, cve-search, pentest, report, and nuclei.
 - SDK: `Scanner`, `Exploiter`, `AutoPentest`, `RedTeam`, `Reporter`.
-- MCP: 142 registered capabilities locally in this document’s 2026-05-19 snapshot (132 tools / 6 prompts / 4 resources). Package **4.1.0** uses **153** entries (143 tools / 6 prompts / 4 resources); see README and `autort capabilities manifest`.
+- MCP: 142 registered capabilities locally in this document’s 2026-05-19 snapshot (132 tools / 6 prompts / 4 resources). Package **4.1.1** uses **153** entries (143 tools / 6 prompts / 4 resources); see README and `autort capabilities manifest`.
 
 Current strengths:
 

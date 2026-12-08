@@ -4,11 +4,11 @@ Two loops, one allowlist. The default is a local MCP/AI attack-surface audit: yo
 
 The other loop is an authorized engagement. You write one target file. Humans and models share the same steps: plan, recon, detect, verify, export. A finding is confirmed only after an outside check. The same step three times in a row stops the run.
 
-The model can decide. This program keeps the permission, the evidence, and the record. Package version **4.1.0**.
+The model can decide. This program keeps the permission, the evidence, and the record. Package version **4.1.1**.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-4.1.0-orange)
+![Version](https://img.shields.io/badge/version-4.1.1-orange)
 ![Status](https://img.shields.io/badge/status-Beta%20%2F%20Research%20Preview-yellow)
 
 [Maturity notes](docs/capability-maturity.md) · [Trust boundaries](docs/security-model.md) · [Gaps](GAPS.md) · [Security audits](docs/security-audits/) · [Disclaimer](DISCLAIMER.md)
@@ -126,7 +126,7 @@ pip install -r requirements.txt
 python -m cli.main --help
 ```
 
-Python 3.10 or newer. Version `4.1.0` lives only in `_version.py`. The two commands are `autort` and `autoredteam-mcp`.
+Python 3.10 or newer. Version `4.1.1` lives only in `_version.py`. The two commands are `autort` and `autoredteam-mcp`.
 
 Any subcommand, including `--help`, prints the legal notice on stderr. `--help` does not ask the allowed list.
 
@@ -460,7 +460,7 @@ Calls are async. Most return a dict. A failure carries an `"error"` string. If t
 
 ```python
 from autort import Engagement, Exploiter, Reporter
-from autort import __version__  # "4.1.0"
+from autort import __version__  # "4.1.1"
 
 engagement = Engagement("http://127.0.0.1:3000", profile="scan")
 plan = await engagement.run(dry_run=True)
@@ -478,7 +478,7 @@ findings = await reporter.export_findings(format="json")
 
 ## GitHub Action
 
-The copied example pins `main` and sets `mode: self-audit`. That is the 4.1.0 Action: a static read of the calling repo. Tag `v3.1` still defaults to `target-scan` and was not moved. Do not copy that tag without `mode: self-audit`.
+The copied example pins `main` and sets `mode: self-audit`. That matches the current package Action: a static read of the calling repo. Tag `v3.1` still defaults to `target-scan` and was not moved. Do not copy that tag without `mode: self-audit`.
 
 ```yaml
 - uses: Coff0xc/AutoRedTeam-Orchestrator@main
