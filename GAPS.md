@@ -64,7 +64,7 @@ Parent mixed-profile modules (`cve_handlers`, `ai_handlers`, `report_handlers`, 
 
 ## Live MCP protocol
 
-`tests/test_mcp_protocol.py` opens an in-process `mcp.Client` in `mode=legacy` (JSON-RPC `initialize` over in-memory streams). `tools/list`, `prompts/list`, and `resources/list` match the resident set for each profile. A subprocess `python mcp_stdio_server.py --stdio` pin is the next incremental step (optional `integration` job); default PR CI still uses the in-process client.
+`tests/test_mcp_protocol.py` opens an in-process `mcp.Client` in `mode=legacy` (JSON-RPC `initialize` over in-memory streams). `tools/list`, `prompts/list`, and `resources/list` match the resident set for each profile. `tests/test_mcp_stdio_subprocess.py` (`integration`) spawns `python mcp_stdio_server.py --stdio` for the same check. Optional manual workflow: `.github/workflows/mcp-stdio-integration.example.yml`. Default PR CI still uses the fast in-process client only.
 
 ## Engagement scorecard
 
