@@ -612,6 +612,19 @@ def test_action_example_pins_self_audit_not_v3_1_default():
     assert "@v3.1" not in active
 
 
+def test_optional_lab_workflows_are_manual_dispatch_only():
+    """Live labs stay off the default PR matrix (workflow_dispatch only)."""
+    paths = (
+        ".github/workflows/juiceshop-integration.example.yml",
+        ".github/workflows/mcp-stdio-integration.example.yml",
+    )
+    for rel in paths:
+        text = Path(rel).read_text(encoding="utf-8")
+        assert "workflow_dispatch:" in text
+        assert "pull_request:" not in text
+        assert "schedule:" not in text
+
+
 def test_risk_terms_match_tokens_not_substrings(tmp_path: Path):
     handler = tmp_path / "naming_handlers.py"
     handler.write_text(

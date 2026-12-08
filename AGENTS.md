@@ -63,7 +63,7 @@ python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci
 python -m cli.main engage run --path config/engage.lab.example.yaml --dry-run --ci
 ```
 
-GitHub Action example workflows pin `@main` with `mode: self-audit` (see `.github/workflows/self-audit.example.yml`). Do not copy tag `v3.1` without overriding `mode`. Optional manual labs: `juiceshop-integration.example.yml`, `mcp-stdio-integration.example.yml` (after merge).
+GitHub Action example workflows pin `@main` with `mode: self-audit` (see `.github/workflows/self-audit.example.yml`). Do not copy tag `v3.1` without overriding `mode`. Optional manual labs (`workflow_dispatch` only): `juiceshop-integration.example.yml`, `mcp-stdio-integration.example.yml`.
 
 SDK smoke test:
 
