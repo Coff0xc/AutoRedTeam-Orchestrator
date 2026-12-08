@@ -139,6 +139,10 @@ These commands hit loopback only. They are the fast product pins in CI (no Juice
 | `python -m cli.main accuracy-lab --ci` | Detector lab `loopback-local/v1` (`autort.detector.accuracy/v1`): headers, CORS, open redirect, and loopback engagement confirmation (`autort.engage.loopback_confirmation/v1` — search SQLi and `/reflect` XSS confirmed, homepage XSS self-report unconfirmed) |
 | `python -m cli.main ai-redteam eval-run config/ai_redteam.eval.example.yaml --ci` | Local eval contract, including probe `isolated` (one allowlisted runtime step, network deny) |
 | `python -m cli.main engage run --path config/engage.lab.example.yaml --dry-run --ci` | Engagement dry-run and export gate on the lab YAML |
+| `python -m cli.main runtime-api run config/runtime.local.example.yaml --local --ci` | Runtime loop policy/sandbox pin on the local example plan |
+| `python -m cli.main ai-surface diff --baseline tests/fixtures/ai_surface/handlers.baseline.json --path handlers --ci` | Handler surface drift gate against the pinned baseline |
+
+The Ubuntu `test` job and Windows `test-windows` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) run the same smoke set (`SDK and CLI smoke` / `Local audit-gate smoke`). Fast pytest still excludes `slow`, `integration`, and `network`.
 
 `accuracy-lab` starts an embedded HTTP server by default. Pass `--url http://127.0.0.1:<port>` to score an existing loopback lab that exposes the same routes.
 

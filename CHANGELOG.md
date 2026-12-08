@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `autort accuracy-lab` runs the embedded loopback lab or scores a provided loopback URL (`--ci` exits non-zero on failure).
 - README and `AGENTS.md` document default local CI commands (`accuracy-lab`, `eval-run`, Action `self-audit` pin).
 - Ubuntu and Windows CI smoke runs `accuracy-lab --ci` alongside `eval-run` and engage dry-run pins.
+- `docs/deep-analysis*.md` point readers at 4.1.0 sources of truth; README default-contracts table matches full CI smoke list.
 - Eval probe `isolated`: one allowlisted local step through the runtime loop, network deny, shell blocked. P3 stays paused.
 
 ### Changed
