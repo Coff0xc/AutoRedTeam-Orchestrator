@@ -4,12 +4,24 @@
 
 ## Status (2026-11-09)
 
-All five items are already closed in code; the original problem descriptions are kept here as a record:
+All five items below were closed in 4.0.x; the original problem descriptions are kept as a record.
+
+## Status update (2026-12, package 4.1.0)
+
+Read [GAPS.md](../GAPS.md) and [CHANGELOG.md](../CHANGELOG.md) for current limits. Since the drafts were filed:
+
+- Manifest surface count is **153** (143 tools / 6 prompts / 4 resources), not 142.
+- Example GitHub workflows pin `@main` with `mode: self-audit`; tag `v3.1` stays unmoved (`tests/test_ai_surface.py` guards copy-paste).
+- Default CI smoke (Ubuntu `test` + Windows `test-windows`) runs loopback pins: `accuracy-lab --ci`, `ai-redteam eval-run … --ci` (including probe `isolated`), `runtime-api run … --local --ci`, `engage run … --dry-run --ci`, and `ai-surface diff … --ci`.
+- Wheel registration fails closed when excluded engine packages are missing; aligned handler modules are in the CI mypy list (see `.github/workflows/ci.yml`).
+- Loopback engagement confirmation (`autort.engage.loopback_confirmation/v1`) extends the fast accuracy suite; live Juice Shop `confirmation-rate` stays an optional `integration`/`network` test.
+
+Issue closure notes (2026-11-09):
 
 1. `ai-surface scan` reconciles against the manifest at the repo root and under `handlers/`; coverage goes into the JSON summary and SARIF run properties. Factory-generated tools are counted by `DetectorConfig` name and no longer treated as missed.
 2. SARIF results carry `properties.tool_name`, and `ruleId` is split by risk class such as `mcp_tool.auth-critical`, `mcp_tool.auth-missing`, `mcp_tool.factory`, `mcp_prompt`, and `mcp_resource`.
 3. The scanner recognizes `@mcp.prompt` / `@mcp.resource` (including `name=`) and synchronous functions; `--exclude-tests` is on by default.
-4. CI mypy no longer points at the deleted `core/container.py`. The gate now covers `core/result.py`, `core/capability_manifest.py`, `core/mcts_planner.py`, `core/ai_surface`, `core/agent_runtime`, and `core/reporting/sarif.py`, with `--follow-imports=silent` so historical errors are not counted against this gate. `handlers/` still has about 200 pre-existing type errors and has not been put into the blocking gate as a whole. A `windows-latest` test job was also added.
+4. CI mypy no longer points at the deleted `core/container.py`. The gate now covers core modules plus aligned `handlers/*` (see current `ci.yml`). A `windows-latest` test job runs the smoke commands above.
 5. `core/__init__.py` lazy-loads the AI engine. The minimum dependency for read-only commands is `typer`, and the README now says so.
 
 ---

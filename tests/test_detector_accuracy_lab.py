@@ -65,11 +65,13 @@ def test_open_redirect_lab_detects_vuln_not_safe(accuracy_lab: str):
     assert card["summary"]["tn"] == 1
 
 
-def test_juice_shop_confirmation_lab_on_mock(accuracy_lab: str):
+def test_engagement_confirmation_lab_on_mock(accuracy_lab: str):
     card = score_juice_shop_confirmation(accuracy_lab)
+    assert card["detector"] == "engagement_confirmation"
     assert card["passed"] is True
-    assert card["summary"]["confirmed"] >= 1
+    assert card["summary"]["confirmed"] >= 2
     assert card["summary"]["unconfirmed"] >= 1
+    assert card["summary"]["total"] >= 3
 
 
 def test_accuracy_lab_rejects_non_loopback():

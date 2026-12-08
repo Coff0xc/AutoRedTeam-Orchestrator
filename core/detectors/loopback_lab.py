@@ -60,6 +60,11 @@ class LoopbackAccuracyLabHandler(BaseHTTPRequestHandler):
                 return
             self._send(200, b'{"status":"success","data":[]}', "application/json")
             return
+        if path == "/reflect":
+            raw = (query.get("q") or [""])[0]
+            body = ("<html><body><div>%s</div></body></html>" % raw).encode("utf-8")
+            self._send(200, body, "text/html; charset=utf-8")
+            return
         if path == "/":
             html = (
                 b"<html><head><title>OWASP Juice Shop</title></head>"
