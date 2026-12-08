@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Optional `juiceshop-integration.example.yml` (`workflow_dispatch`): Docker Juice Shop on `127.0.0.1:3000`, `engage confirmation-rate --ci`, and the live pytest pin.
+- README optional-workflow table; `test_optional_lab_workflows_are_manual_dispatch_only` keeps live-lab examples off PR triggers.
 
 - Skill-risk fixtures for `skill.hardcoded_secret`, `skill.unverifiable_remote_code`, `mcp.MCP04.remote-skill-code` (`curl|bash`), and `mcp.MCP03.hidden-unicode`. Catalog stays at eight named skill fixtures.
 - Loopback accuracy suite `loopback-local/v1` (`autort.detector.accuracy/v1`) for headers, CORS, open redirect, and loopback engagement confirmation in the fast test suite.
