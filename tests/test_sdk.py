@@ -581,7 +581,7 @@ class TestSDKPackage:
         from _version import __version__ as canonical
         from autort import __version__
 
-        assert canonical == "4.1.0"
+        assert canonical == "4.1.1"
         assert __version__ == canonical
 
     def test_exports(self):
@@ -624,7 +624,7 @@ class TestCLI:
 
         assert result.exit_code == 0
         assert canonical in result.output
-        assert canonical == "4.1.0"
+        assert canonical == "4.1.1"
 
     def test_cli_scan_help(self):
         """测试 scan 子命令 help"""
