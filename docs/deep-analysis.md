@@ -1,6 +1,6 @@
 # AutoRedTeam-Orchestrator Deep Analysis Report
 
-> **Historical snapshot (2026-11-08, commit `596dbca`, package label v3.1.0).** Keep this file for methodology and evidence, not as live product truth. For **4.1.0** use [GAPS.md](../GAPS.md), [capability-maturity.md](capability-maturity.md), [CHANGELOG.md](../CHANGELOG.md), and the README [Default local contracts](../README.md#default-local-contracts) section. Current manifest size is **153** entries (not 142); CI mypy includes aligned `handlers/*`; default smoke runs `accuracy-lab --ci`, `ai-redteam eval-run … --ci` (probe `isolated`), engage dry-run, `runtime-api --local --ci`, and `ai-surface diff --ci`.
+> **Historical snapshot (2026-11-08, commit `596dbca`, package label v3.1.0).** Keep this file for methodology and evidence, not as live product truth. For the current package (see `_version.py`) use [GAPS.md](../GAPS.md), [capability-maturity.md](capability-maturity.md), [CHANGELOG.md](../CHANGELOG.md), and the README [Default local contracts](../README.md#default-local-contracts) section. Current manifest size is **153** entries (not 142); CI mypy includes aligned `handlers/*`; default smoke runs `accuracy-lab --ci`, `ai-redteam eval-run … --ci` (probe `isolated`), engage dry-run, `runtime-api --local --ci`, and `ai-surface diff --ci`.
 
 - **Target**: https://github.com/Coff0xc/AutoRedTeam-Orchestrator @ 596dbca (v3.1.0)
 - **Date**: 2026-11-08
