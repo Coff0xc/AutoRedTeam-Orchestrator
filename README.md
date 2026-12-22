@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/cover.jpg" width="100%" alt="AutoRedTeam · MCP security audits">
+</p>
+
 # AutoRedTeam-Orchestrator
 
 Two loops, one allowlist. The default is a local MCP/AI attack-surface audit: you point it at your own code, your AI client config, or your instruction files. It reads them, writes what it found with a file and a line, and only offers the tools your permission level allows. The offline map is `autort ai-surface ledger` (OWASP MCP Top 10; MCP08 is a gap).
